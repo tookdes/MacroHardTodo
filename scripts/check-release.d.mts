@@ -1,4 +1,10 @@
 export const LOCKSTEP_JSON_FILES: readonly string[];
+export const LOCKSTEP_TEXT_FIELDS: readonly {
+  path: string;
+  pattern: RegExp;
+  key?: string;
+  optional?: boolean;
+}[];
 
 export interface ReleaseCheckResult {
   ok: boolean;

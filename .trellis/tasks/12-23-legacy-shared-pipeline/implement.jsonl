@@ -1,0 +1,5 @@
+{"file": ".trellis/tasks/12-23-legacy-native-ports/research/protocol-and-ref-audit.md", "reason": "遵循跨端数据协议、MHT1 黄金向量、附件路径及原 ref 界面反模式审计红线"}
+{"file": ".trellis/spec/frontend/state-management.md", "reason": "遵循 DB 文档结构、LWW 合并、原子持久化与未知字段兼容规范"}
+{"file": ".trellis/spec/frontend/logging.md", "reason": "遵循 512KB 日志轮转与 URL/Basic/Bearer/密码脱敏规范"}
+{"file": ".trellis/spec/frontend/i18n.md", "reason": "遵循 zh-CN / en 双语词典与 system 语言检测规范"}
+{"file": ".trellis/spec/guides/release-and-hotfix-guide.md", "reason": "遵循 Monorepo 锁步版本号与 check-release 校验规范"}

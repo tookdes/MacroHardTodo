@@ -20,6 +20,8 @@
     "bump": "node scripts/bump-version.mjs",
     "check:release": "node scripts/check-release.mjs",
     "verify": "node scripts/verify.mjs",
+    "ut:test": "cargo test --release --locked --manifest-path apps/ubuntu-touch/Cargo.toml && node --test apps/ubuntu-touch/tests/api_js.test.cjs apps/ubuntu-touch/tests/forms.test.cjs",
+    "ios6:test": "sh apps/ios6/scripts/test-ios-host.sh",
     "gen:icons": "node scripts/gen-icons.mjs",
     "mobile:start": "npm --prefix apps/mobile run start",
     "mobile:dev": "npm --prefix apps/mobile run start -- --dev-client --tunnel",

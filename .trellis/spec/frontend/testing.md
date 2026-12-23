@@ -63,7 +63,8 @@ Every bug fix in `packages/core`, `apps/desktop/src/store`, `apps/agent-bridge`,
 ### Cross-Language & Release Contracts
 - **MHT1 Encryption (`tests/fixtures/mht1-golden-vector.json`)**: Any change to `cryptoSpec.ts`, `crypto.rs`, or `mobileCrypto.ts` MUST keep both `tests/crypto-golden.test.ts` and Rust `crypto::tests` green against the shared fixture.
 - **Data Model (`DB`)**: Any new persisted field or schema evolution MUST update `normalizeDb`, add a backward-compatibility test for legacy `todo-data.json` shapes, and verify `mergeDB` LWW invariants.
-- **Release Lockstep (`tests/release-check.test.ts`)**: `scripts/check-release.mjs` must verify all 8 manifests + `Cargo.lock` + `CHANGELOG.md` remain synchronized on every PR.
+- **Release Lockstep (`tests/release-check.test.ts`)**: `scripts/check-release.mjs` must verify the [12 lockstep manifests](../guides/release-and-hotfix-guide.md), Cargo package versions and `CHANGELOG.md` remain synchronized on every PR. Exercise `npm run bump <semver>` only on an isolated copy in tests. A drift in either iOS bundle string, Debian `Version` or the Click/Rust package is a failure, even when the desktop release tag matches.
+- **Native assets**: `npm run gen:icons` consumes `packages/assets/logo.svg` and the two mobile WAVs. `tests/icons.test.ts` checks generated files, not hand-maintained copies. The iOS 6 application icons must have no alpha channel (opaque RGBA is still wrong); the paper slice is 48 pt high at both scales. Change the generator, never patch an output PNG.
 
 ---
 

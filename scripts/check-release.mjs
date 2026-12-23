@@ -11,6 +11,7 @@ export const LOCKSTEP_JSON_FILES = [
   "apps/desktop/src-tauri/tauri.conf.json",
   "apps/mobile/package.json",
   "apps/agent-bridge/package.json",
+  "apps/ubuntu-touch/click/manifest.json",
 ];
 
 export function normalizeTagVersion(raw) {
@@ -28,24 +29,41 @@ export function isPrereleaseVersion(raw) {
   return isValidSemver(version) && version.includes("-");
 }
 
+// Shared with bump-version: capture the prefix and only the version value.
+const cargoToml = /(^[ \t]*\[package\][^\n]*\n(?:(?![ \t]*\[)[^\n]*\n)*?[ \t]*version\s*=\s*")([^"\r\n]+)(?=")/m;
+const mobileConfig = /(version:\s*")([^"]+)(?=")/;
+
+function cargoLock(packageName) {
+  const escaped = packageName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(
+    `(\\[\\[package\\]\\]\\r?\\nname\\s*=\\s*"${escaped}"\\r?\\nversion\\s*=\\s*")([^"\\r\\n]+)(?=")`,
+  );
+}
+
+export const LOCKSTEP_TEXT_FIELDS = [
+  { path: "apps/desktop/src-tauri/Cargo.toml", pattern: cargoToml },
+  { path: "apps/desktop/src-tauri/Cargo.lock", pattern: cargoLock("macrohard-todo") },
+  { path: "apps/mobile/app.config.ts", pattern: mobileConfig },
+  { path: "apps/ubuntu-touch/Cargo.toml", pattern: cargoToml },
+  { path: "apps/ubuntu-touch/Cargo.lock", pattern: cargoLock("macrohard-todo-ut"), optional: true },
+  { path: "apps/ios6/control", pattern: /(^Version:[ \t]*)(\S+)(?=[ \t]*$)/m },
+  ...["CFBundleVersion", "CFBundleShortVersionString"].map((key) => ({
+    path: "apps/ios6/Resources/Info.plist",
+    key,
+    pattern: new RegExp(`(<key>${key}</key>\\s*<string>)([^<]+)(?=</string>)`),
+  })),
+];
+
 export function parseCargoTomlVersion(tomlText) {
-  const pkgSection = tomlText.split(/^\s*\[(?!package\])/m)[0] ?? tomlText;
-  const match = pkgSection.match(/^version\s*=\s*"([^"]+)"/m);
-  return match ? match[1] : null;
+  return tomlText.match(cargoToml)?.[2] ?? null;
 }
 
 export function parseCargoLockVersion(lockText, packageName = "macrohard-todo") {
-  const escaped = packageName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const re = new RegExp(
-    `\\[\\[package\\]\\]\\r?\\nname\\s*=\\s*"${escaped}"\\r?\\nversion\\s*=\\s*"([^"]+)"`,
-  );
-  const match = lockText.match(re);
-  return match ? match[1] : null;
+  return lockText.match(cargoLock(packageName))?.[2] ?? null;
 }
 
 export function parseMobileAppConfigVersion(tsText) {
-  const match = tsText.match(/version:\s*"([^"]+)"/);
-  return match ? match[1] : null;
+  return tsText.match(mobileConfig)?.[2] ?? null;
 }
 
 /**
@@ -83,43 +101,14 @@ export function checkVersionConsistency(rootDir, expectedTag) {
     }
   }
 
-  try {
-    const cargoToml = readFileSync(
-      resolve(rootDir, "apps/desktop/src-tauri/Cargo.toml"),
-      "utf8",
-    );
-    versions.set(
-      "apps/desktop/src-tauri/Cargo.toml",
-      parseCargoTomlVersion(cargoToml),
-    );
-  } catch (err) {
-    errors.push(`Failed to read Cargo.toml: ${err.message}`);
-  }
-
-  try {
-    const mobileConfig = readFileSync(
-      resolve(rootDir, "apps/mobile/app.config.ts"),
-      "utf8",
-    );
-    versions.set(
-      "apps/mobile/app.config.ts",
-      parseMobileAppConfigVersion(mobileConfig),
-    );
-  } catch (err) {
-    errors.push(`Failed to read apps/mobile/app.config.ts: ${err.message}`);
-  }
-
-  try {
-    const cargoLock = readFileSync(
-      resolve(rootDir, "apps/desktop/src-tauri/Cargo.lock"),
-      "utf8",
-    );
-    versions.set(
-      "apps/desktop/src-tauri/Cargo.lock",
-      parseCargoLockVersion(cargoLock, "macrohard-todo"),
-    );
-  } catch (err) {
-    errors.push(`Failed to read Cargo.lock: ${err.message}`);
+  for (const { path, pattern, key, optional } of LOCKSTEP_TEXT_FIELDS) {
+    try {
+      const raw = readFileSync(resolve(rootDir, path), "utf8");
+      versions.set(key ? `${path}:${key}` : path, raw.match(pattern)?.[2] ?? null);
+    } catch (err) {
+      if (optional && err.code === "ENOENT") continue;
+      errors.push(`Failed to read ${path}: ${err.message}`);
+    }
   }
 
   const rootVersion = versions.get("package.json");
@@ -218,7 +207,7 @@ function main() {
   }
 
   console.log(
-    `Release consistency OK: v${result.version} (${Object.keys(result.versions).length} manifests + Cargo.lock + CHANGELOG.md verified, prerelease=${result.prerelease})`,
+    `Release consistency OK: v${result.version} (${Object.keys(result.versions).length} version fields + CHANGELOG.md verified, prerelease=${result.prerelease})`,
   );
 }
 

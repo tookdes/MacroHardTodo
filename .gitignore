@@ -12,3 +12,13 @@ apps/mobile/.expo/
 apps/mobile/android/
 apps/mobile/ios/
 apps/mobile/expo-env.d.ts
+
+# Local references and native build outputs
+/ref/
+/apps/ubuntu-touch/target/
+/apps/ubuntu-touch/pkgroot/
+/apps/ubuntu-touch/dist/
+/apps/ios6/.theos/
+/apps/ios6/packages/
+/apps/ios6/obj/
+/apps/ios6/tests/build/

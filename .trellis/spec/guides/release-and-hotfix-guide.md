@@ -19,7 +19,7 @@ This monorepo follows **Semantic Versioning 2.0.0** (`MAJOR.MINOR.PATCH[-prerele
 
 ### Lockstep Files Updated per Release
 
-Always run `npm run bump <semver>` (`scripts/bump-version.mjs`) instead of hand-editing individual files. It updates these 8 manifests in lockstep:
+Always run `npm run bump <semver>` (`scripts/bump-version.mjs`) instead of hand-editing individual files. It updates these 12 manifests in lockstep:
 
 1. `package.json`
 2. `packages/core/package.json`
@@ -29,6 +29,10 @@ Always run `npm run bump <semver>` (`scripts/bump-version.mjs`) instead of hand-
 6. `apps/mobile/package.json`
 7. `apps/mobile/app.config.ts`
 8. `apps/agent-bridge/package.json`
+9. `apps/ubuntu-touch/click/manifest.json`
+10. `apps/ubuntu-touch/Cargo.toml` (also sync `macrohard-todo-ut` in its `Cargo.lock`)
+11. `apps/ios6/control` (`Version`)
+12. `apps/ios6/Resources/Info.plist` (both `CFBundleVersion` and `CFBundleShortVersionString`)
 
 After running `npm run bump <semver>`, also:
 - Sync `apps/desktop/src-tauri/Cargo.lock` by running `cargo check --manifest-path apps/desktop/src-tauri/Cargo.toml`.
@@ -91,6 +95,8 @@ npm run bump 0.2.2
 cargo check --manifest-path apps/desktop/src-tauri/Cargo.toml
 # (edit CHANGELOG.md)
 git add CHANGELOG.md package.json packages/core/package.json \
+  apps/ubuntu-touch/{click/manifest.json,Cargo.toml,Cargo.lock} \
+  apps/ios6/{control,Resources/Info.plist} \
   apps/desktop/package.json apps/desktop/src-tauri/tauri.conf.json \
   apps/desktop/src-tauri/Cargo.toml apps/desktop/src-tauri/Cargo.lock \
   apps/mobile/package.json apps/mobile/app.config.ts \
@@ -114,7 +120,7 @@ git push origin v0.2.2:master v0.2.2
 
 ### Local Preflight
 Run before opening a PR or cutting a release tag:
-- `npm run check:release` — verifies all 8 lockstep manifests + `Cargo.lock` + `CHANGELOG.md` match.
+- `npm run check:release` — verifies all 12 lockstep manifests, both Cargo locks and `CHANGELOG.md` match.
 - `npm run check:release -- --tag vX.Y.Z` — verifies tag version matches manifests and `CHANGELOG.md`.
 - `npm run verify` — single-command local gate matching CI (`check:release`, `tsc` across core/desktop/agent-bridge/mobile, `npm test`, desktop + agent-bridge builds, `cargo fmt --check`, `cargo check`, `cargo test --lib`). Pass `--coverage` to enforce core coverage thresholds locally.
 
@@ -137,7 +143,7 @@ Triggered on `v*` tag push or `workflow_dispatch`:
 ## 5. Pre-Release Checklist
 
 - [ ] `npm run verify -- --coverage` passes locally (or CI green on the release commit)
-- [ ] `npm run check:release -- --tag vX.Y.Z` passes (all 8 manifests + `Cargo.lock` + `CHANGELOG.md` match)
+- [ ] `npm run check:release -- --tag vX.Y.Z` passes (all 12 manifests, both Cargo locks and `CHANGELOG.md` match)
 - [ ] `git log --oneline --decorate -n 5` confirms `vX.Y.Z` contains only intended commits
 - [ ] Fix is synced back into `master` so the next release does not regress
 

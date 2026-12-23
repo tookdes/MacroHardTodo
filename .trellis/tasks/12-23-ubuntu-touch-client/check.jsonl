@@ -1,0 +1,3 @@
+{"file": ".trellis/tasks/12-23-legacy-native-ports/research/protocol-and-ref-audit.md", "reason": "对照协议契约、无损字段透传与 UI 反模式清单验收"}
+{"file": ".trellis/spec/frontend/testing.md", "reason": "遵循黄金向量、确定性时钟、临时目录隔离与回归单测门禁"}
+{"file": ".trellis/spec/frontend/logging.md", "reason": "核查日志与数据文件零明文凭据泄漏"}

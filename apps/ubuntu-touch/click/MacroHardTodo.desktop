@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=MacroHard Todo
+Exec=bin/macrohard-todo-ut
+Icon=assets/logo.png
+Terminal=false
+X-Ubuntu-Touch=true

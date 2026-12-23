@@ -1,0 +1,8 @@
+Package: com.macrohardtodo.ios6
+Name: MacroHard Todo
+Version: 0.4.3-beta.2
+Architecture: iphoneos-arm
+Description: Manage tasks and lists on iOS 6.
+Maintainer: MacroHard Todo contributors
+Section: Utilities
+Depends: firmware (>= 6.0), firmware (<< 11.0)

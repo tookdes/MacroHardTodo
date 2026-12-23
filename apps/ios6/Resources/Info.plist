@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key>
+  <string>com.macrohardtodo.ios6</string>
+  <key>CFBundleDisplayName</key>
+  <string>MacroHard Todo</string>
+  <key>CFBundleExecutable</key>
+  <string>MacroHardTodo</string>
+  <key>CFBundlePackageType</key>
+  <string>APPL</string>
+  <key>CFBundleVersion</key>
+  <string>0.4.3-beta.2</string>
+  <key>CFBundleShortVersionString</key>
+  <string>0.4.3-beta.2</string>
+  <key>MinimumOSVersion</key>
+  <string>6.0</string>
+  <key>UIDeviceFamily</key>
+  <array>
+    <integer>1</integer>
+    <integer>2</integer>
+  </array>
+  <key>CFBundleName</key>
+  <string>MacroHardTodo</string>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>en</string>
+  <key>CFBundleLocalizations</key>
+  <array><string>en</string><string>zh-Hans</string></array>
+  <key>LSRequiresIPhoneOS</key>
+  <true/>
+  <key>UIRequiredDeviceCapabilities</key>
+  <array><string>armv7</string></array>
+  <key>UISupportedInterfaceOrientations</key>
+  <array>
+    <string>UIInterfaceOrientationPortrait</string>
+    <string>UIInterfaceOrientationLandscapeLeft</string>
+    <string>UIInterfaceOrientationLandscapeRight</string>
+  </array>
+  <key>UISupportedInterfaceOrientations~ipad</key>
+  <array>
+    <string>UIInterfaceOrientationPortrait</string>
+    <string>UIInterfaceOrientationPortraitUpsideDown</string>
+    <string>UIInterfaceOrientationLandscapeLeft</string>
+    <string>UIInterfaceOrientationLandscapeRight</string>
+  </array>
+  <key>NSCameraUsageDescription</key>
+  <string>Take a profile picture or attach a photo to a task.</string>
+  <key>NSPhotoLibraryUsageDescription</key>
+  <string>Choose a profile picture or a task attachment.</string>
+  <key>UIPrerenderedIcon</key>
+  <false/>
+  <key>CFBundleIconFiles</key>
+  <array>
+    <string>Icon.png</string>
+    <string>Icon@2x.png</string>
+    <string>Icon-72.png</string>
+    <string>Icon-72@2x.png</string>
+    <string>Icon-Small.png</string>
+    <string>Icon-Small@2x.png</string>
+    <string>Icon-Small-50.png</string>
+    <string>Icon-Small-50@2x.png</string>
+  </array>
+</dict>
+</plist>

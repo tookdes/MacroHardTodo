@@ -7,3 +7,7 @@
 # picking either side (task state lives in task.json, not index.md). See
 # .trellis/spec/cli/backend/directory-structure.md for details.
 .trellis/workspace/*/journal-*.md merge=union
+
+# Keep native shell entrypoints executable through sh on Windows checkouts.
+/apps/ubuntu-touch/scripts/*.sh text eol=lf
+/apps/ios6/scripts/*.sh text eol=lf

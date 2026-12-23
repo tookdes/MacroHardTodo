@@ -7,6 +7,14 @@ import { describe, expect, it } from "vitest";
 const REPO_ROOT = fileURLToPath(new URL("..", import.meta.url));
 const ICONS_DIR = join(REPO_ROOT, "apps", "desktop", "src-tauri", "icons");
 const MOBILE_DIR = join(REPO_ROOT, "apps", "mobile", "assets");
+const UBUNTU_DIR = join(REPO_ROOT, "apps", "ubuntu-touch", "assets");
+const IOS6_DIR = join(REPO_ROOT, "apps", "ios6", "Resources");
+
+async function expectPng(file: string, width: number, height: number, hasAlpha?: boolean) {
+  const meta = await sharp(file).metadata();
+  expect(meta, file).toMatchObject({ format: "png", width, height });
+  if (hasAlpha !== undefined) expect(meta.hasAlpha, file).toBe(hasAlpha);
+}
 
 const DESKTOP_PNGS: Array<[string, number]> = [
   ["32x32.png", 32],
@@ -138,4 +146,64 @@ describe("app icons", () => {
     expect(splashMeta.width).toBe(1024);
     expect(splashMeta.hasAlpha).toBe(true);
   });
+});
+
+describe("legacy native assets", () => {
+  it("ships the Ubuntu Touch plate, shared avatar and byte-identical mobile sounds", async () => {
+    await expectPng(join(UBUNTU_DIR, "logo.png"), 256, 256, true);
+    const avatar = join(UBUNTU_DIR, "avatar-default.png");
+    await expectPng(avatar, 128, 128);
+    expect(readFileSync(avatar).equals(readFileSync(join(IOS6_DIR, "MHTDefaultAvatar@2x.png")))).toBe(true);
+    for (const name of ["complete.wav", "step-complete.wav"]) {
+      const source = readFileSync(join(MOBILE_DIR, "sounds", name));
+      for (const dir of [join(UBUNTU_DIR, "sounds"), IOS6_DIR]) {
+        expect(readFileSync(join(dir, name)).equals(source), name).toBe(true);
+      }
+    }
+  });
+
+  for (const scale of [1, 2]) {
+    const suffix = scale === 2 ? "@2x" : "";
+    const file = (name: string) => join(IOS6_DIR, `${name}${suffix}.png`);
+    it(`provides opaque ${scale}x SpringBoard icons and launch screens`, async () => {
+      const icons = { Icon: 57, "Icon-72": 72, "Icon-Small": 29, "Icon-Small-50": 50 };
+      for (const [name, size] of Object.entries(icons)) {
+        await expectPng(file(name), size * scale, size * scale, false);
+      }
+      await expectPng(file("Default"), 320 * scale, 480 * scale, false);
+      if (scale === 2) await expectPng(file("Default-568h"), 640, 1136, false);
+      await expectPng(join(IOS6_DIR, `Default-Portrait${suffix}~ipad.png`), 768 * scale, 1004 * scale, false);
+      await expectPng(join(IOS6_DIR, `Default-Landscape${suffix}~ipad.png`), 1024 * scale, 748 * scale, false);
+    });
+
+    it(`matches ${scale}x launch art to the leather bar and fixed 48pt paper ruling`, async () => {
+      await expectPng(file("MHTLeatherBar"), 64 * scale, 44 * scale, false);
+      await expectPng(file("MHTPaperRow"), 64 * scale, 48 * scale, false);
+      const bar = await sharp(file("MHTLeatherBar")).raw().toBuffer();
+      const row = await sharp(file("MHTPaperRow")).raw().toBuffer();
+      const preview = await sharp(file("Default"))
+        .extract({ left: 0, top: 0, width: 64 * scale, height: 140 * scale }).raw().toBuffer();
+      expect(preview.equals(Buffer.concat([bar, row, row]))).toBe(true);
+      const pixel = (x: number, y: number) => {
+        const offset = (y * 64 * scale + x) * scale * 3;
+        return row.toString("hex", offset, offset + 3);
+      };
+      expect(pixel(44, 0)).toBe("e8a09a");
+      expect(pixel(45, 0)).toBe("fbf9f2");
+      expect(pixel(46, 0)).toBe("e8a09a");
+      expect(pixel(60, 47)).toBe("dcd9ce");
+    });
+
+    it(`provides ${scale}x textures, avatar and distinct transparent control states`, async () => {
+      for (const name of ["MHTDefaultAvatar", "MHTLeatherTile", "MHTLinenTile"]) {
+        await expectPng(file(name), 64 * scale, 64 * scale);
+      }
+      for (const name of ["MHTCheck", "MHTStar"]) {
+        for (const state of ["Off", "On"]) {
+          await expectPng(file(name + state), 28 * scale, 28 * scale, true);
+        }
+        expect(readFileSync(file(name + "On")).equals(readFileSync(file(name + "Off")))).toBe(false);
+      }
+    });
+  }
 });

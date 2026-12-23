@@ -1,0 +1,30 @@
+{
+  "id": "legacy-native-ports",
+  "name": "legacy-native-ports",
+  "title": "iOS 6 与 Ubuntu Touch 原生客户端移植与重构",
+  "description": "新增 apps/ios6（纯正拟物风 UIKit/Theos）与 apps/ubuntu-touch（纯正 Suru/UITK 1.3 + Rust 桥接）双端原生客户端，全量对齐 MacroHard Todo 本地优先与 WebDAV/MHT1 无损同步协议、品牌头像与核心待办体验。",
+  "status": "planning",
+  "dev_type": null,
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "zhanglei",
+  "assignee": "zhanglei",
+  "createdAt": "2026-12-23",
+  "completedAt": null,
+  "branch": null,
+  "base_branch": "master",
+  "worktree_path": null,
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [
+    "12-23-legacy-shared-pipeline",
+    "12-23-ubuntu-touch-client",
+    "12-23-ios6-client"
+  ],
+  "parent": null,
+  "relatedFiles": [],
+  "notes": "",
+  "meta": {}
+}

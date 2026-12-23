@@ -12,7 +12,8 @@
  *   node scripts/gen-icons.mjs
  *   npm run gen:icons
  */
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { generateIosArt, iconPlate } from "./gen-ios6-art.mjs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import sharp from "sharp";
@@ -230,7 +231,7 @@ export async function renderMastersFromSvg(svgBuffer) {
       placeMark(tightMark, { canvas: 1024, widthRatio: 0.62, cyRatio: 0.49 }),
     ]);
 
-  return { desktopMaster, sharedLogo, macMaster, iosIcon, androidForeground, splashIcon };
+  return { tightMark, desktopMaster, sharedLogo, macMaster, iosIcon, androidForeground, splashIcon };
 }
 
 async function resizePng(buffer, size) {
@@ -240,10 +241,38 @@ async function resizePng(buffer, size) {
     .toBuffer();
 }
 
+async function generateLegacyAssets({ tightMark, macMaster }) {
+  const ubuntu = path.join(ROOT, "apps", "ubuntu-touch", "assets");
+  const ios = path.join(ROOT, "apps", "ios6", "Resources");
+  const sounds = path.join(ubuntu, "sounds");
+  await mkdir(sounds, { recursive: true });
+  await mkdir(ios, { recursive: true });
+  for (const name of ["complete.wav", "step-complete.wav"]) {
+    const source = path.join(MOBILE_ASSETS_DIR, "sounds", name);
+    await copyFile(source, path.join(sounds, name));
+    await copyFile(source, path.join(ios, name));
+  }
+
+  await writeFile(path.join(ubuntu, "logo.png"), await resizePng(macMaster, 256));
+  const avatar = await placeMark(tightMark, { canvas: 128, widthRatio: 0.72, background: "#f4f6fa" });
+  await writeFile(path.join(ubuntu, "avatar-default.png"), avatar);
+  await writeFile(path.join(ios, "MHTDefaultAvatar@2x.png"), avatar);
+  await writeFile(path.join(ios, "MHTDefaultAvatar.png"), await resizePng(avatar, 64));
+
+  const icon = await placeMark(tightMark, { canvas: 512, widthRatio: 0.74, baseImage: iconPlate });
+  for (const [name, size] of [["Icon", 57], ["Icon-72", 72], ["Icon-Small", 29], ["Icon-Small-50", 50]]) {
+    for (const scale of [1, 2]) {
+      const file = path.join(ios, `${name}${scale === 2 ? "@2x" : ""}.png`);
+      await sharp(icon).resize(size * scale).removeAlpha().png().toFile(file);
+    }
+  }
+  await generateIosArt(ios);
+}
+
 export async function generateAllIcons(sourcePath = DEFAULT_SOURCE) {
   const svgBuffer = await readFile(sourcePath);
-  const { desktopMaster, sharedLogo, macMaster, iosIcon, androidForeground, splashIcon } =
-    await renderMastersFromSvg(svgBuffer);
+  const masters = await renderMastersFromSvg(svgBuffer);
+  const { desktopMaster, sharedLogo, macMaster, iosIcon, androidForeground, splashIcon } = masters;
 
   await Promise.all([
     mkdir(path.dirname(SHARED_LOGO_OUT), { recursive: true }),
@@ -297,6 +326,8 @@ export async function generateAllIcons(sourcePath = DEFAULT_SOURCE) {
     writeFile(path.join(MOBILE_ASSETS_DIR, "splash-icon.png"), splashIcon),
   ]);
 
+  await generateLegacyAssets(masters);
+
   console.log("Generated icons from", path.relative(ROOT, sourcePath));
   console.log("  shared :", path.relative(ROOT, SHARED_LOGO_OUT));
   console.log(
@@ -304,6 +335,7 @@ export async function generateAllIcons(sourcePath = DEFAULT_SOURCE) {
     `${DESKTOP_PNG_TARGETS.length} PNGs + icon.ico (${ICO_SIZES.join(",")}) + icon.icns (${ICNS_ENTRIES.length} entries)`,
   );
   console.log("  mobile : icon.png, adaptive-icon.png, splash-icon.png");
+  console.log("  legacy : Ubuntu Touch and iOS 6 icons, avatars, sounds, launch images and UI slices");
 }
 
 const isMain = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;

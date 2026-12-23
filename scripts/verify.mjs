@@ -52,6 +52,12 @@ if (withCoverage) {
 runStep("Frontend build", "npm", ["run", "build"]);
 runStep("Agent bridge build", "npm", ["run", "agent:build"]);
 
+runStep("Ubuntu Touch QML bridge", "node", [
+  "--test",
+  "apps/ubuntu-touch/tests/api_js.test.cjs",
+  "apps/ubuntu-touch/tests/forms.test.cjs",
+]);
+
 if (!skipRust) {
   const hasRustfmt =
     spawnSync("cargo", ["fmt", "--version"], {
@@ -71,13 +77,26 @@ if (!skipRust) {
       "\n==> Rust format check (skipped: rustfmt component not installed)",
     );
   }
+  const ubuntuManifest = "apps/ubuntu-touch/Cargo.toml";
+  if (hasRustfmt) {
+    runStep("Ubuntu Touch Rust format check", "cargo", [
+      "fmt", "--manifest-path", ubuntuManifest, "--check",
+    ]);
+  }
+  for (const action of ["check", "test"]) {
+    runStep(`Ubuntu Touch Rust ${action}`, "cargo", [
+      action, "--release", "--locked", "--manifest-path", ubuntuManifest,
+    ]);
+  }
   runStep("Rust check", "cargo", [
     "check",
+    "--release",
     "--manifest-path",
     "apps/desktop/src-tauri/Cargo.toml",
   ]);
   runStep("Rust unit tests", "cargo", [
     "test",
+    "--release",
     "--manifest-path",
     "apps/desktop/src-tauri/Cargo.toml",
     "--lib",

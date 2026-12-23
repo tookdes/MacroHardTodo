@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "deviceId": "desktop-fixture",
+  "futureRoot": {"opaque": [null, false, 0, "跨端 🚀", {"nested": true}]},
+  "settings": {
+    "language": "zh-CN",
+    "desktopWidgets": [{"id": "widget-future", "bounds": {"x": -113, "width": 360}, "future": [1, 2]}],
+    "futureSettings": {"unknown": null}
+  },
+  "groups": [{"id":"group-1", "name":"项目", "order":1, "sidebarOrder":3, "createdAt":10, "updatedAt":20, "updatedBy":"desk", "futureGroup":false}],
+  "lists": [
+    {"id":"list_default", "name":"Tasks", "order":0, "createdAt":10, "updatedAt":20, "updatedBy":"desk"},
+    {"id":"list-1", "name":"备忘", "groupId":"group-1", "order":1, "sidebarOrder":4, "createdAt":10, "updatedAt":20, "updatedBy":"desk", "theme":{"preset":"ocean", "emoji":"🏝️", "accent":"#c2396a", "futureTheme":{"hue":0.25}}, "futureList":null}
+  ],
+  "tasks": [
+    {"id":"edit-me", "listId":"list-1", "title":"Before", "completed":false, "importance":"normal", "createdAt":10, "updatedAt":20, "updatedBy":"desk", "order":0, "steps":[], "attachments":[], "futureOnEdited":{"keep":[null, ""]}},
+    {"id":"event-1", "listId":"list-1", "title":"日程", "kind":"event", "startDate":"2027-02-08", "startTime":"11:00", "dueDate":"2027-02-08", "dueTime":"12:00", "isAllDay":false, "completed":false, "importance":"normal", "createdAt":10, "updatedAt":20, "updatedBy":"desk", "order":1, "steps":[], "attachments":[], "futureEvent":{"timeZone":"Asia/Shanghai"}},
+    {"id":"rich-1", "listId":"list-1", "title":"专注", "kind":"todo", "completed":false, "importance":"high", "createdAt":10, "updatedAt":20, "updatedBy":"desk", "order":2,
+      "timeblock":{"date":"2027-02-08", "startTime":"09:00", "endTime":"10:00", "futureBlock":true},
+      "dueDate":"2027-02-09", "dueTime":"11:00", "reminders":[{"kind":"offset", "minutes":15, "futureOffset":42}, {"kind":"absolute", "at":1802048400000}], "reminderAt":1802048400000,
+      "steps":[{"id":"step-1", "title":"核对", "completed":false, "order":0, "updatedAt":20, "updatedBy":"desk", "futureStep":["保留"]}],
+      "attachments":[{"id":"8fd754df-a624-4dda-93b7-4a47b6d0a37e", "name":"file.txt", "mime":"text/plain", "size":3, "relPath":"attachments/8fd754df-a624-4dda-93b7-4a47b6d0a37e.txt", "updatedAt":20, "updatedBy":"desk", "futureAttachment":123}]}
+  ],
+  "shared": {
+    "profile":{"updatedAt":20, "updatedBy":"desk", "futureEnvelope":0, "value":{"name":"Ada", "subtitle":"Lab", "futureProfile":"x", "avatar":{"name":"avatar.png", "size":4, "mime":"image/png", "relPath":"attachments/f9a14502-f72c-4fba-a79e-a3599d05067f.png", "futureAvatar":true}}},
+    "futureShared":{"updatedAt":10, "updatedBy":"desk", "value":[null, {"n":9007199254740991}]}
+  }
+}
