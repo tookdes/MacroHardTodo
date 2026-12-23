@@ -6,7 +6,12 @@ fn client() -> Result<reqwest::Client, String> {
     reqwest::Client::builder()
         .timeout(Duration::from_secs(40))
         .build()
-        .map_err(|e| format!("{}: {e}", msg("HTTP 客户端创建失败", "Failed to create HTTP client")))
+        .map_err(|e| {
+            format!(
+                "{}: {e}",
+                msg("HTTP 客户端创建失败", "Failed to create HTTP client")
+            )
+        })
 }
 
 #[tauri::command]
@@ -24,7 +29,11 @@ pub async fn webdav_test(url: String, username: String, password: String) -> Res
         .send()
         .await
         .map_err(|e| {
-            logging::warn(None, "rust.sync", &format!("webdav_test failed for {url}: {e}"));
+            logging::warn(
+                None,
+                "rust.sync",
+                &format!("webdav_test failed for {url}: {e}"),
+            );
             format!("{}: {e}", msg("连接失败", "Connection failed"))
         })?;
     let status = res.status().as_u16();
@@ -64,22 +73,29 @@ pub async fn webdav_download(
     if let Some(tag) = &if_none_match {
         request = request.header("If-None-Match", tag);
     }
-    let res = request
-        .send()
-        .await
-        .map_err(|e| {
-            logging::warn(None, "rust.sync", &format!("webdav_download failed for {url}: {e}"));
-            format!("{}: {e}", msg("下载失败", "Download failed"))
-        })?;
+    let res = request.send().await.map_err(|e| {
+        logging::warn(
+            None,
+            "rust.sync",
+            &format!("webdav_download failed for {url}: {e}"),
+        );
+        format!("{}: {e}", msg("下载失败", "Download failed"))
+    })?;
     check_rate_limit(&res)?;
     if res.status().as_u16() == 304 && if_none_match.is_some() {
-        return Ok(Some(json!({ "body": "", "etag": if_none_match, "notModified": true })));
+        return Ok(Some(
+            json!({ "body": "", "etag": if_none_match, "notModified": true }),
+        ));
     }
     if res.status().as_u16() == 404 {
         return Ok(None);
     }
     if !res.status().is_success() {
-        return Err(format!("{}: HTTP {}", msg("下载失败", "Download failed"), res.status()));
+        return Err(format!(
+            "{}: HTTP {}",
+            msg("下载失败", "Download failed"),
+            res.status()
+        ));
     }
     let etag = res
         .headers()
@@ -110,14 +126,14 @@ pub async fn webdav_upload(
             req = req.header("If-Match", tag);
         }
     }
-    let res = req
-        .body(body)
-        .send()
-        .await
-        .map_err(|e| {
-            logging::warn(None, "rust.sync", &format!("webdav_upload failed for {url}: {e}"));
-            format!("{}: {e}", msg("上传失败", "Upload failed"))
-        })?;
+    let res = req.body(body).send().await.map_err(|e| {
+        logging::warn(
+            None,
+            "rust.sync",
+            &format!("webdav_upload failed for {url}: {e}"),
+        );
+        format!("{}: {e}", msg("上传失败", "Upload failed"))
+    })?;
     check_rate_limit(&res)?;
     let status = res.status();
     if status.as_u16() == 412 {
@@ -195,7 +211,10 @@ pub async fn webdav_upload_binary(
                 "rust.sync",
                 &format!("webdav_upload_binary failed for {url}: {e}"),
             );
-            format!("{}: {e}", msg("上传附件失败", "Failed to upload attachment"))
+            format!(
+                "{}: {e}",
+                msg("上传附件失败", "Failed to upload attachment")
+            )
         })?;
     let status = res.status();
     if !status.is_success() {
@@ -231,7 +250,10 @@ pub async fn webdav_download_binary(
                 "rust.sync",
                 &format!("webdav_download_binary failed for {url}: {e}"),
             );
-            format!("{}: {e}", msg("下载附件失败", "Failed to download attachment"))
+            format!(
+                "{}: {e}",
+                msg("下载附件失败", "Failed to download attachment")
+            )
         })?;
     if res.status().as_u16() == 404 {
         logging::warn(
@@ -245,7 +267,10 @@ pub async fn webdav_download_binary(
         logging::warn(
             None,
             "rust.sync",
-            &format!("webdav_download_binary HTTP {} for {url}", res.status().as_u16()),
+            &format!(
+                "webdav_download_binary HTTP {} for {url}",
+                res.status().as_u16()
+            ),
         );
         return Err(format!(
             "{}: HTTP {}",

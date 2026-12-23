@@ -54,7 +54,11 @@ pub fn crypto_decrypt(passphrase: String, payload: String) -> Result<String, Str
         .decode(payload.trim())
         .map_err(|e| format!("{}: {e}", msg("密文格式错误", "Invalid ciphertext format")))?;
     if raw.len() < 4 + SALT_LEN + NONCE_LEN || &raw[..4] != MAGIC {
-        return Err(msg("不是 MacroHard Todo 的加密数据", "Not valid MacroHard Todo encrypted data").into());
+        return Err(msg(
+            "不是 MacroHard Todo 的加密数据",
+            "Not valid MacroHard Todo encrypted data",
+        )
+        .into());
     }
     let salt = &raw[4..4 + SALT_LEN];
     let nonce = &raw[4 + SALT_LEN..4 + SALT_LEN + NONCE_LEN];
@@ -71,8 +75,12 @@ pub fn crypto_decrypt(passphrase: String, payload: String) -> Result<String, Str
             )
             .to_string()
         })?;
-    String::from_utf8(plaintext)
-        .map_err(|e| format!("{}: {e}", msg("解密结果不是文本", "Decrypted payload is not valid UTF-8")))
+    String::from_utf8(plaintext).map_err(|e| {
+        format!(
+            "{}: {e}",
+            msg("解密结果不是文本", "Decrypted payload is not valid UTF-8")
+        )
+    })
 }
 
 #[cfg(test)]

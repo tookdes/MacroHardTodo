@@ -10,7 +10,12 @@ fn client() -> Result<reqwest::Client, String> {
     reqwest::Client::builder()
         .timeout(Duration::from_secs(40))
         .build()
-        .map_err(|e| format!("{}: {e}", msg("HTTP 客户端创建失败", "Failed to create HTTP client")))
+        .map_err(|e| {
+            format!(
+                "{}: {e}",
+                msg("HTTP 客户端创建失败", "Failed to create HTTP client")
+            )
+        })
 }
 
 #[tauri::command]
@@ -23,7 +28,10 @@ pub async fn graph_device_start(client_id: String) -> Result<Value, String> {
         .map_err(|e| {
             format!(
                 "{}: {e}",
-                msg("无法连接微软登录服务", "Failed to connect to Microsoft sign-in service")
+                msg(
+                    "无法连接微软登录服务",
+                    "Failed to connect to Microsoft sign-in service"
+                )
             )
         })?;
     let status = res.status();
@@ -59,15 +67,17 @@ pub async fn graph_poll_token(client_id: String, device_code: String) -> Result<
         .post(format!("{AUTH}/token"))
         .form(&[
             ("client_id", client_id.as_str()),
-            (
-                "grant_type",
-                "urn:ietf:params:oauth:grant-type:device_code",
-            ),
+            ("grant_type", "urn:ietf:params:oauth:grant-type:device_code"),
             ("device_code", device_code.as_str()),
         ])
         .send()
         .await
-        .map_err(|e| format!("{}: {e}", msg("轮询授权失败", "Authorization polling failed")))?;
+        .map_err(|e| {
+            format!(
+                "{}: {e}",
+                msg("轮询授权失败", "Authorization polling failed")
+            )
+        })?;
     let status = res.status();
     let body: Value = res
         .json()
@@ -81,7 +91,10 @@ pub async fn graph_poll_token(client_id: String, device_code: String) -> Result<
             "expiresIn": body.get("expires_in").cloned().unwrap_or(Value::Null)
         }));
     }
-    let err = body.get("error").and_then(|v| v.as_str()).unwrap_or("unknown");
+    let err = body
+        .get("error")
+        .and_then(|v| v.as_str())
+        .unwrap_or("unknown");
     let desc = body
         .get("error_description")
         .and_then(|v| v.as_str())
@@ -117,7 +130,11 @@ pub async fn graph_refresh(client_id: String, refresh_token: String) -> Result<V
     let status = res.status();
     let body: Value = res.json().await.map_err(|e| e.to_string())?;
     if !status.is_success() {
-        return Err(msg("登录已过期，请重新授权", "Session expired. Please sign in again.").into());
+        return Err(msg(
+            "登录已过期，请重新授权",
+            "Session expired. Please sign in again.",
+        )
+        .into());
     }
     Ok(json!({
         "accessToken": body.get("access_token").cloned().unwrap_or(Value::Null),
@@ -132,7 +149,12 @@ async fn get_json(token: &str, url: &str) -> Result<Value, String> {
         .bearer_auth(token)
         .send()
         .await
-        .map_err(|e| format!("{}: {e}", msg("请求 Graph 失败", "Graph API request failed")))?;
+        .map_err(|e| {
+            format!(
+                "{}: {e}",
+                msg("请求 Graph 失败", "Graph API request failed")
+            )
+        })?;
     let status = res.status();
     let body: Value = res.json().await.map_err(|e| e.to_string())?;
     if !status.is_success() {

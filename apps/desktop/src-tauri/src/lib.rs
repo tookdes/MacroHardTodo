@@ -65,7 +65,9 @@ fn detect_windows_locale() -> Option<String> {
             ) != 0
             {
                 let first_len = buf.iter().position(|&c| c == 0).unwrap_or(buf.len());
-                let tag = String::from_utf16_lossy(&buf[..first_len]).trim().to_string();
+                let tag = String::from_utf16_lossy(&buf[..first_len])
+                    .trim()
+                    .to_string();
                 if !tag.is_empty() {
                     return Some(tag);
                 }
@@ -96,11 +98,7 @@ fn detect_os_locale() -> Option<String> {
             if first.is_empty() {
                 continue;
             }
-            let base = first
-                .split(['.', '@'])
-                .next()
-                .unwrap_or(first)
-                .trim();
+            let base = first.split(['.', '@']).next().unwrap_or(first).trim();
             if base.eq_ignore_ascii_case("c") || base.eq_ignore_ascii_case("posix") {
                 return Some("en".to_string());
             }
@@ -444,10 +442,12 @@ fn apply_windows_desktop_pin(window: &tauri::WebviewWindow, pin_to_desktop: bool
 fn apply_widget_options(window: &tauri::WebviewWindow, opts: &WidgetWindowOptions) {
     if let (Some(width), Some(height)) = (opts.width, opts.height) {
         let (w, h) = sanitize_widget_size(Some(width), Some(height));
-        let current = window
-            .inner_size()
-            .ok()
-            .and_then(|size| window.scale_factor().ok().map(|scale| size.to_logical::<f64>(scale)));
+        let current = window.inner_size().ok().and_then(|size| {
+            window
+                .scale_factor()
+                .ok()
+                .map(|scale| size.to_logical::<f64>(scale))
+        });
         let changed = current
             .map(|size| (size.width - w).abs() > 1.0 || (size.height - h).abs() > 1.0)
             .unwrap_or(true);
@@ -519,11 +519,7 @@ fn apply_widget_window_region(window: &tauri::WebviewWindow) {
     }
     #[link(name = "user32")]
     extern "system" {
-        fn SetWindowRgn(
-            hwnd: isize,
-            region: *mut std::ffi::c_void,
-            redraw: i32,
-        ) -> i32;
+        fn SetWindowRgn(hwnd: isize, region: *mut std::ffi::c_void, redraw: i32) -> i32;
     }
     let (Ok(hwnd), Ok(size), Ok(scale)) =
         (window.hwnd(), window.inner_size(), window.scale_factor())
@@ -639,10 +635,7 @@ async fn open_widget_window(
 }
 
 #[tauri::command]
-async fn close_widget_window(
-    app: tauri::AppHandle,
-    instance_id: String,
-) -> Result<(), String> {
+async fn close_widget_window(app: tauri::AppHandle, instance_id: String) -> Result<(), String> {
     let label = widget_window_label(&instance_id);
     if let Some(existing) = app.get_webview_window(&label) {
         existing.close().map_err(|err| err.to_string())?;
@@ -777,17 +770,39 @@ fn set_tray_language(app: tauri::AppHandle, locale: String) -> Result<(), String
 #[cfg(windows)]
 fn glyph_5x7(ch: char) -> [u8; 7] {
     match ch {
-        '0' => [0b01110, 0b10001, 0b10011, 0b10101, 0b11001, 0b10001, 0b01110],
-        '1' => [0b00100, 0b01100, 0b00100, 0b00100, 0b00100, 0b00100, 0b01110],
-        '2' => [0b01110, 0b10001, 0b00001, 0b00110, 0b01000, 0b10000, 0b11111],
-        '3' => [0b01110, 0b10001, 0b00001, 0b00110, 0b00001, 0b10001, 0b01110],
-        '4' => [0b00010, 0b00110, 0b01010, 0b10010, 0b11111, 0b00010, 0b00010],
-        '5' => [0b11111, 0b10000, 0b11110, 0b00001, 0b00001, 0b10001, 0b01110],
-        '6' => [0b00110, 0b01000, 0b10000, 0b11110, 0b10001, 0b10001, 0b01110],
-        '7' => [0b11111, 0b00001, 0b00010, 0b00100, 0b01000, 0b01000, 0b01000],
-        '8' => [0b01110, 0b10001, 0b10001, 0b01110, 0b10001, 0b10001, 0b01110],
-        '9' => [0b01110, 0b10001, 0b10001, 0b01111, 0b00001, 0b00010, 0b01100],
-        '+' => [0b00000, 0b00100, 0b00100, 0b11111, 0b00100, 0b00100, 0b00000],
+        '0' => [
+            0b01110, 0b10001, 0b10011, 0b10101, 0b11001, 0b10001, 0b01110,
+        ],
+        '1' => [
+            0b00100, 0b01100, 0b00100, 0b00100, 0b00100, 0b00100, 0b01110,
+        ],
+        '2' => [
+            0b01110, 0b10001, 0b00001, 0b00110, 0b01000, 0b10000, 0b11111,
+        ],
+        '3' => [
+            0b01110, 0b10001, 0b00001, 0b00110, 0b00001, 0b10001, 0b01110,
+        ],
+        '4' => [
+            0b00010, 0b00110, 0b01010, 0b10010, 0b11111, 0b00010, 0b00010,
+        ],
+        '5' => [
+            0b11111, 0b10000, 0b11110, 0b00001, 0b00001, 0b10001, 0b01110,
+        ],
+        '6' => [
+            0b00110, 0b01000, 0b10000, 0b11110, 0b10001, 0b10001, 0b01110,
+        ],
+        '7' => [
+            0b11111, 0b00001, 0b00010, 0b00100, 0b01000, 0b01000, 0b01000,
+        ],
+        '8' => [
+            0b01110, 0b10001, 0b10001, 0b01110, 0b10001, 0b10001, 0b01110,
+        ],
+        '9' => [
+            0b01110, 0b10001, 0b10001, 0b01111, 0b00001, 0b00010, 0b01100,
+        ],
+        '+' => [
+            0b00000, 0b00100, 0b00100, 0b11111, 0b00100, 0b00100, 0b00000,
+        ],
         _ => [0; 7],
     }
 }
@@ -1132,12 +1147,7 @@ fn set_app_badge(app: tauri::AppHandle, count: u32) {
 #[cfg(windows)]
 #[link(name = "dwmapi")]
 extern "system" {
-    fn DwmSetWindowAttribute(
-        hwnd: isize,
-        attr: u32,
-        pv: *const std::ffi::c_void,
-        cb: u32,
-    ) -> i32;
+    fn DwmSetWindowAttribute(hwnd: isize, attr: u32, pv: *const std::ffi::c_void, cb: u32) -> i32;
 }
 
 /// 让 Windows 11 原生标题栏使用与侧栏一致的颜色。
@@ -1199,10 +1209,7 @@ fn setup_tray(app: &tauri::App, init_zh: bool) -> Result<(), Box<dyn std::error:
         None::<&str>,
     )?;
     let quit = MenuItem::with_id(app, "quit", quit_lbl, true, None::<&str>)?;
-    let menu = Menu::with_items(
-        app,
-        &[&open, &quick, &widget, &click_through, &quit],
-    )?;
+    let menu = Menu::with_items(app, &[&open, &quick, &widget, &click_through, &quit])?;
     let icon = app.default_window_icon().cloned().ok_or_else(|| {
         std::io::Error::new(
             std::io::ErrorKind::NotFound,
@@ -1333,8 +1340,7 @@ pub fn run() {
             } else if let Some(instance_id) = widget_instance_from_label(label) {
                 match event {
                     tauri::WindowEvent::Moved(position) => {
-                        if let (Ok(scale), Ok(size)) =
-                            (window.scale_factor(), window.inner_size())
+                        if let (Ok(scale), Ok(size)) = (window.scale_factor(), window.inner_size())
                         {
                             let lp = position.to_logical::<f64>(scale);
                             let ls = size.to_logical::<f64>(scale);
@@ -1493,8 +1499,14 @@ mod badge_tests {
                     }
                 }
 
-                assert!(weight > 0.0, "badge circle missing for size={size} count={count}");
-                assert!(white_pixels > 0, "badge digits missing for size={size} count={count}");
+                assert!(
+                    weight > 0.0,
+                    "badge circle missing for size={size} count={count}"
+                );
+                assert!(
+                    white_pixels > 0,
+                    "badge digits missing for size={size} count={count}"
+                );
 
                 let center = size as f64 / 2.0;
                 let cx = sum_x / weight;
@@ -1532,7 +1544,10 @@ mod widget_tests {
         assert_eq!(widget_window_label("w-1"), "widget-w-1");
         assert_eq!(widget_window_label("a b/c"), "widget-a_b_c");
         assert_eq!(widget_window_label(""), "widget-widget-1");
-        assert_eq!(widget_instance_from_label("widget-w-1").as_deref(), Some("w-1"));
+        assert_eq!(
+            widget_instance_from_label("widget-w-1").as_deref(),
+            Some("w-1")
+        );
         assert_eq!(
             widget_instance_from_label("widget").as_deref(),
             Some("widget-legacy")
@@ -1551,9 +1566,18 @@ mod widget_tests {
     #[test]
     fn sanitize_widget_size_clamps_and_defaults() {
         assert_eq!(sanitize_widget_size(None, None), (320.0, 440.0));
-        assert_eq!(sanitize_widget_size(Some(100.0), Some(80.0)), (240.0, 120.0));
-        assert_eq!(sanitize_widget_size(Some(2000.0), Some(3000.0)), (800.0, 1000.0));
-        assert_eq!(sanitize_widget_size(Some(f64::NAN), Some(480.0)), (320.0, 480.0));
+        assert_eq!(
+            sanitize_widget_size(Some(100.0), Some(80.0)),
+            (240.0, 120.0)
+        );
+        assert_eq!(
+            sanitize_widget_size(Some(2000.0), Some(3000.0)),
+            (800.0, 1000.0)
+        );
+        assert_eq!(
+            sanitize_widget_size(Some(f64::NAN), Some(480.0)),
+            (320.0, 480.0)
+        );
     }
 
     #[test]

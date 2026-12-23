@@ -137,7 +137,8 @@ fn redact_auth_scheme(input: &str, prefix: &str) -> String {
         let token_len = token_part
             .bytes()
             .take_while(|b| {
-                b.is_ascii_alphanumeric() || matches!(*b, b'.' | b'_' | b'~' | b'+' | b'/' | b'=' | b'-')
+                b.is_ascii_alphanumeric()
+                    || matches!(*b, b'.' | b'_' | b'~' | b'+' | b'/' | b'=' | b'-')
             })
             .count();
         if token_len > 0 {
@@ -158,13 +159,7 @@ pub(crate) fn redact_sensitive(input: &str) -> String {
     redact_auth_scheme(&step2, "Basic ")
 }
 
-fn write_line_to_dir(
-    logs_dir: &Path,
-    level: &str,
-    scope: &str,
-    message: &str,
-    max_bytes: u64,
-) {
+fn write_line_to_dir(logs_dir: &Path, level: &str, scope: &str, message: &str, max_bytes: u64) {
     let _guard = LOG_LOCK.lock().ok();
     if fs::create_dir_all(logs_dir).is_err() {
         return;
@@ -251,10 +246,8 @@ mod tests {
     impl TempDir {
         fn new(prefix: &str) -> Self {
             let n = COUNTER.fetch_add(1, Ordering::Relaxed);
-            let dir = std::env::temp_dir().join(format!(
-                "mht-log-test-{prefix}-{}-{n}",
-                std::process::id()
-            ));
+            let dir = std::env::temp_dir()
+                .join(format!("mht-log-test-{prefix}-{}-{n}", std::process::id()));
             let _ = fs::remove_dir_all(&dir);
             fs::create_dir_all(&dir).expect("create temp dir");
             Self(dir)
@@ -297,7 +290,10 @@ mod tests {
         assert_eq!(normalize_level("warning"), "WARN");
         assert_eq!(normalize_level("ERROR"), "ERROR");
         assert_eq!(normalize_level("unknown"), "INFO");
-        assert_eq!(sanitize_single_line("line1\r\nline2\n", 100), "line1  line2");
+        assert_eq!(
+            sanitize_single_line("line1\r\nline2\n", 100),
+            "line1  line2"
+        );
     }
 
     #[test]
@@ -323,7 +319,10 @@ mod tests {
         write_line_to_dir(dir.path(), "error", "storage", "disk error 1", 120);
         write_line_to_dir(dir.path(), "info", "startup", "after rotation", 120);
 
-        assert!(rotated.exists(), "expected app.log.1 to be created on rotation");
+        assert!(
+            rotated.exists(),
+            "expected app.log.1 to be created on rotation"
+        );
         let rotated_content = fs::read_to_string(&rotated).expect("read rotated log");
         assert!(rotated_content.contains("sync.webdav"));
         let active_content = fs::read_to_string(&current).expect("read active log");

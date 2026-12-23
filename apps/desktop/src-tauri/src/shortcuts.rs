@@ -33,7 +33,9 @@ fn status(app: &AppHandle, bindings: &Bindings) -> ShortcutStatus {
 fn parse(key: &str) -> Result<Shortcut, String> {
     let shortcut = key.parse::<Shortcut>().map_err(|e| e.to_string())?;
     if shortcut.key == Code::Escape
-        || !shortcut.mods.intersects(Modifiers::CONTROL | Modifiers::ALT | Modifiers::SUPER)
+        || !shortcut
+            .mods
+            .intersects(Modifiers::CONTROL | Modifiers::ALT | Modifiers::SUPER)
     {
         return Err("Invalid shortcut".into());
     }
@@ -112,7 +114,8 @@ pub fn set_shortcut(
     if key == old && (key.is_empty() || active(&app, &old)) {
         return Ok(status(&app, &next));
     }
-    if !next.quick.is_empty() && !next.widget.is_empty()
+    if !next.quick.is_empty()
+        && !next.widget.is_empty()
         && parse(&next.quick)? == parse(&next.widget)?
     {
         return Err("Duplicate shortcut".into());
@@ -203,10 +206,23 @@ mod tests {
     fn shortcuts_are_opt_in_and_require_a_non_shift_modifier() {
         let defaults = Bindings::default();
         assert!(defaults.quick.is_empty() && defaults.widget.is_empty());
-        for key in ["Ctrl", "Ctrl+Shift", "Shift+W", "W", "Alt+Escape", "Ctrl+A+B"] {
+        for key in [
+            "Ctrl",
+            "Ctrl+Shift",
+            "Shift+W",
+            "W",
+            "Alt+Escape",
+            "Ctrl+A+B",
+        ] {
             assert!(parse(key).is_err());
         }
-        for key in ["Ctrl+Shift+A", "Ctrl+Alt+W", "Super+K", "Alt+7", "Ctrl+Space"] {
+        for key in [
+            "Ctrl+Shift+A",
+            "Ctrl+Alt+W",
+            "Super+K",
+            "Alt+7",
+            "Ctrl+Space",
+        ] {
             assert!(parse(key).is_ok());
         }
         for n in 1..=12 {

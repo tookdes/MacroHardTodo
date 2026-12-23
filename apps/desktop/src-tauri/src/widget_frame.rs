@@ -57,12 +57,23 @@ extern "system" {
     fn GetWindowLongW(hwnd: isize, index: i32) -> i32;
     fn SetWindowLongW(hwnd: isize, index: i32, value: i32) -> i32;
     fn SetWindowPos(
-        hwnd: isize, after: isize, x: i32, y: i32, width: i32, height: i32, flags: u32,
+        hwnd: isize,
+        after: isize,
+        x: i32,
+        y: i32,
+        width: i32,
+        height: i32,
+        flags: u32,
     ) -> i32;
 }
 
 unsafe extern "system" fn frame_proc(
-    hwnd: isize, msg: u32, wp: usize, lp: isize, id: usize, _: usize,
+    hwnd: isize,
+    msg: u32,
+    wp: usize,
+    lp: isize,
+    id: usize,
+    _: usize,
 ) -> isize {
     match msg {
         WM_NCPAINT => 0,
@@ -87,23 +98,27 @@ unsafe extern "system" fn frame_proc(
 pub fn install(window: &tauri::WebviewWindow) -> Result<(), String> {
     // 子类化必须在创建 HWND 的线程上执行。
     let win = window.clone();
-    window.run_on_main_thread(move || {
-        if let Ok(hwnd) = win.hwnd() {
-            let raw = hwnd.0 as isize;
-            if unsafe { SetWindowSubclass(raw, frame_proc, 1, 0) } == 0 {
-                crate::logging::warn(
-                    Some(win.app_handle()), "widget.frame", "SetWindowSubclass failed",
-                );
+    window
+        .run_on_main_thread(move || {
+            if let Ok(hwnd) = win.hwnd() {
+                let raw = hwnd.0 as isize;
+                if unsafe { SetWindowSubclass(raw, frame_proc, 1, 0) } == 0 {
+                    crate::logging::warn(
+                        Some(win.app_handle()),
+                        "widget.frame",
+                        "SetWindowSubclass failed",
+                    );
+                }
+                // 首次显示前同步移除系统按钮，避免拖动时重绘关闭按钮和标题下划线。
+                unsafe {
+                    let style = GetWindowLongW(raw, GWL_STYLE) as u32;
+                    SetWindowLongW(raw, GWL_STYLE, (style & !SYSTEM_FRAME) as i32);
+                    // FRAMECHANGED | NOACTIVATE | NOZORDER | NOMOVE | NOSIZE
+                    SetWindowPos(raw, 0, 0, 0, 0, 0, 0x0037);
+                }
             }
-            // 首次显示前同步移除系统按钮，避免拖动时重绘关闭按钮和标题下划线。
-            unsafe {
-                let style = GetWindowLongW(raw, GWL_STYLE) as u32;
-                SetWindowLongW(raw, GWL_STYLE, (style & !SYSTEM_FRAME) as i32);
-                // FRAMECHANGED | NOACTIVATE | NOZORDER | NOMOVE | NOSIZE
-                SetWindowPos(raw, 0, 0, 0, 0, 0, 0x0037);
-            }
-        }
-    }).map_err(|e| e.to_string())
+        })
+        .map_err(|e| e.to_string())
 }
 
 /// 通过 `ntdll!RtlGetVersion` 读取真实 Windows Build 号，不受兼容层/清单伪装影响。
@@ -181,7 +196,9 @@ pub fn apply_glass(window: &tauri::WebviewWindow) -> bool {
     if !should_apply_acrylic(windows_build_number()) {
         return false;
     }
-    window.hwnd().is_ok_and(|hwnd| accent_acrylic(hwnd.0 as isize))
+    window
+        .hwnd()
+        .is_ok_and(|hwnd| accent_acrylic(hwnd.0 as isize))
         || window_vibrancy::apply_acrylic(window, Some((0, 0, 0, 1))).is_ok()
 }
 
