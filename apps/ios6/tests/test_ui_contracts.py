@@ -55,6 +55,52 @@ class UIKitContracts(unittest.TestCase):
         self.assertRegex(detail, r'willBeginEditingRowAtIndexPath:[^{]+\{\s*self.swiping = YES;')
         self.assertRegex(detail, r'didEndEditingRowAtIndexPath:[^{]+\{\s*self.swiping = NO;\s*\[self requestRefresh\]')
 
+    def test_linen_grouped_tables_use_high_contrast_headers_and_footers(self):
+        for name in ('MHTSettingsViewController', 'MHTDetailViewController'):
+            src = source(name)
+            self.assertIn('viewForHeaderInSection:', src)
+            self.assertIn('heightForHeaderInSection:', src)
+            self.assertIn('groupedHeaderView:', src)
+        for name in ('MHTWebDAVViewController', 'MHTProfileViewController'):
+            src = source(name)
+            self.assertIn('viewForFooterInSection:', src)
+            self.assertIn('heightForFooterInSection:', src)
+            self.assertIn('groupedFooterView:', src)
+        theme = source('MHTTheme')
+        self.assertNotIn('boundingRectWithSize:', theme)
+        self.assertIn('UITableViewAutomaticDimension', theme)
+
+    def test_profile_and_settings_avoid_nil_subscript_writes(self):
+        profile = source('MHTProfileViewController')
+        self.assertNotIn('local[@"name"] = settings', profile)
+        self.assertNotIn('local[@"subtitle"] = settings', profile)
+        self.assertNotIn('local[@"avatar"] = settings', profile)
+        self.assertNotIn('value[key] = ProfileChange', profile)
+        self.assertNotIn('db[@"settings"][localKey] =', profile)
+        self.assertIn('SettingSet(', profile)
+        settings = source('MHTSettingsViewController')
+        self.assertNotIn('settings[storageKey] = old', settings)
+        self.assertNotIn('settings[_choiceKey] = previous', settings)
+        self.assertIn('SettingSet(', settings)
+
+    def test_dark_mode_styles_paper_search_and_grouped_surfaces(self):
+        theme = source('MHTTheme')
+        self.assertIn('paperRow', theme)
+        self.assertIn('styleSearchBar:', theme)
+        self.assertIn('styleGroupedTable:', theme)
+        self.assertIn('styleGroupedCell:', theme)
+        self.assertIn('styleGroupedAccessory:', theme)
+        self.assertIn('UIKeyboardAppearanceAlert', theme)
+        self.assertIn('styleSearchBar:', source('MHTListsViewController'))
+        tasks = source('MHTTasksViewController')
+        self.assertIn('self.paperDark', tasks)
+        self.assertIn('paperTextColor', tasks)
+        self.assertIn('paperDetailColor:', tasks)
+        self.assertIn('styleGroupedTable:', source('MHTDetailViewController'))
+        self.assertIn('styleGroupedTable:', source('MHTSettingsViewController'))
+        self.assertIn('styleGroupedTable:', source('MHTWebDAVViewController'))
+        self.assertIn('styleGroupedTable:', source('MHTProfileViewController'))
+
 
 if __name__ == '__main__':
     unittest.main()

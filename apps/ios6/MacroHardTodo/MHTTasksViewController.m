@@ -14,10 +14,12 @@ static NSMutableDictionary *Task(NSString *key) { return MHTFind(MHTCurrentStore
 @property (nonatomic, copy) NSString *query;
 @property (nonatomic, copy) NSArray *rows;
 @property (nonatomic, strong) UITextField *entry;
+@property (nonatomic, strong) UIImageView *entryHeader;
 @property (nonatomic, strong) MHTListMenu *menu;
 @property (nonatomic, strong) NSDateFormatter *clock;
 @property (nonatomic, strong) UIImage *paper;
 @property (nonatomic, assign) CGFloat paperWidth;
+@property (nonatomic, assign) BOOL paperDark;
 @property (nonatomic, assign) BOOL deferred;
 @end
 
@@ -39,6 +41,7 @@ static NSMutableDictionary *Task(NSString *key) { return MHTFind(MHTCurrentStore
     self.tableView.separatorStyle = UITableViewCellSeparatorStyleNone;
     self.tableView.rowHeight = PaperHeight;
     self.tableView.alwaysBounceVertical = YES;
+    self.paperDark = [MHTTheme isDark];
     self.paper = [MHTTheme paperRow];
     self.clock = [[NSDateFormatter alloc] init];
     self.clock.calendar = [[NSCalendar alloc] initWithCalendarIdentifier:NSGregorianCalendar];
@@ -54,6 +57,7 @@ static NSMutableDictionary *Task(NSString *key) { return MHTFind(MHTCurrentStore
         UIImageView *header = [[UIImageView alloc] initWithFrame:CGRectMake(0, 0, width, PaperHeight)];
         header.image = self.paper;
         header.userInteractionEnabled = YES;
+        self.entryHeader = header;
         UIButton *plus = [UIButton buttonWithType:UIButtonTypeCustom];
         plus.frame = CGRectMake(0, 0, 44, PaperHeight);
         plus.titleLabel.font = [UIFont boldSystemFontOfSize:26];
@@ -182,10 +186,18 @@ static NSMutableDictionary *Task(NSString *key) { return MHTFind(MHTCurrentStore
 
 - (void)reload {
     self.deferred = NO;
+    BOOL dark = [MHTTheme isDark];
+    if (dark != self.paperDark || !self.paper) {
+        self.paperDark = dark;
+        self.paperWidth = 0;
+    }
+    self.paper = [MHTTheme paperRow];
+    self.entryHeader.image = self.paper;
+    self.refreshControl.tintColor = dark ? [UIColor colorWithWhite:0.75 alpha:1] : nil;
     NSDictionary *db = MHTCurrentStore().db;
     if ([self.page hasPrefix:@"list:"] && !MHTFind(db[@"lists"], [self.page substringFromIndex:5])) self.page = @"list:list_default";
     self.title = self.query.length ? [NSString stringWithFormat:MHTText(@"搜索：%@", @"Search: %@"), self.query] : ListViewTitle(self.page);
-    self.entry.placeholder = MHTText(@"添加任务…", @"Add a task…");
+    if (self.entry) [MHTTheme styleTextField:self.entry placeholder:MHTText(@"添加任务…", @"Add a task…") blue:NO];
     if (![self.page isEqual:@"completed"]) self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc]
         initWithTitle:MHTText(@"排序", @"Sort") style:UIBarButtonItemStyleBordered target:self action:@selector(sort)];
     NSString *today = [MHTDomain today];
@@ -303,14 +315,15 @@ static NSMutableDictionary *Task(NSString *key) { return MHTFind(MHTCurrentStore
             [body addSubview:button];
         }
     }
+    ((UIImageView *)cell.backgroundView).image = self.paper;
     UIView *body = cell.contentView;
     CGFloat width = body.bounds.size.width;
     UILabel *title = (UILabel *)[body viewWithTag:10];
     if (heading) {
         title.frame = CGRectMake(55, 0, width-62, PaperHeight);
         title.text = row[@"title"];
-        title.textColor = [MHTTheme accent:[row[@"section"] isEqual:@"overdue"] ? @"#B34130" : @"#53667E"];
-        body.backgroundColor = [UIColor colorWithWhite:0.1 alpha:0.06];
+        title.textColor = [MHTTheme paperSectionColor:[row[@"section"] isEqual:@"overdue"]];
+        body.backgroundColor = [UIColor colorWithWhite:[MHTTheme isDark] ? 1 : 0.1 alpha:0.06];
         return cell;
     }
     NSDictionary *task = Task(row[@"id"]);
@@ -326,11 +339,11 @@ static NSMutableDictionary *Task(NSString *key) { return MHTFind(MHTCurrentStore
     check.accessibilityLabel = event ? MHTText(@"日程", @"Event") : done ? MHTText(@"标为未完成", @"Reopen") : MHTText(@"完成", @"Complete");
     star.accessibilityLabel = important ? MHTText(@"取消重要", @"Unstar") : MHTText(@"标为重要", @"Star");
     title.text = ListString(task[@"title"]);
-    title.textColor = done ? [UIColor grayColor] : [UIColor colorWithWhite:0.18 alpha:1];
+    title.textColor = done ? [MHTTheme paperMutedColor] : [MHTTheme paperTextColor];
     detail.text = [self metadata:task];
     NSString *due = ListString(task[@"dueDate"]);
     BOOL late = !done && !event && due.length && [due compare:[MHTDomain today]] == NSOrderedAscending;
-    detail.textColor = [MHTTheme accent:late ? @"#AF352C" : @"#606E7F"];
+    detail.textColor = [MHTTheme paperDetailColor:late];
     title.frame = CGRectMake(55, detail.text.length ? 3 : 0, MAX(0, width-100), detail.text.length ? 23 : PaperHeight);
     detail.frame = CGRectMake(55, 25, MAX(0, width-100), 18);
     return cell;

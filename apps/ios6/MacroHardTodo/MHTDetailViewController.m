@@ -105,18 +105,18 @@ typedef NS_ENUM(NSInteger, DetailSection) { Main, Schedule, Repeat, Alerts, Step
 }
 - (UITextField *)field:(NSString *)placeholder {
     UITextField *field = [[UITextField alloc] init];
-    field.placeholder = placeholder;
     field.font = [UIFont systemFontOfSize:17];
     field.contentVerticalAlignment = UIControlContentVerticalAlignmentCenter;
     field.returnKeyType = UIReturnKeyDone;
     field.inputAccessoryView = MHTKeyboardToolbar(self.view);
     field.delegate = self;
+    [MHTTheme styleTextField:field placeholder:placeholder blue:NO];
     return field;
 }
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.title = MHTText(@"详情", @"Details");
-    self.tableView.backgroundView = [MHTTheme linenBackground];
+    [MHTTheme styleGroupedTable:self.tableView];
     self.titleField = [self field:MHTText(@"标题", @"Title")];
     self.titleField.font = [UIFont boldSystemFontOfSize:18];
     [self.titleField addTarget:self action:@selector(titleChanged) forControlEvents:UIControlEventEditingChanged];
@@ -125,6 +125,7 @@ typedef NS_ENUM(NSInteger, DetailSection) { Main, Schedule, Repeat, Alerts, Step
     self.notesView = [[UITextView alloc] init];
     self.notesView.font = [UIFont systemFontOfSize:16];
     self.notesView.backgroundColor = [UIColor clearColor];
+    [MHTTheme styleTextView:self.notesView];
     self.notesView.inputAccessoryView = MHTKeyboardToolbar(self.view);
     self.notesView.delegate = self;
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(changed:) name:MHTDidChangeNotification object:nil];
@@ -139,6 +140,10 @@ typedef NS_ENUM(NSInteger, DetailSection) { Main, Schedule, Repeat, Alerts, Step
 }
 - (void)viewWillAppear:(BOOL)animated {
     [super viewWillAppear:animated];
+    [MHTTheme styleGroupedTable:self.tableView];
+    [MHTTheme styleTextField:self.titleField placeholder:MHTText(@"标题", @"Title") blue:NO];
+    [MHTTheme styleTextField:self.stepField placeholder:MHTText(@"＋ 添加步骤", @"＋ Add step") blue:NO];
+    [MHTTheme styleTextView:self.notesView];
     [self.navigationController setToolbarHidden:YES animated:animated];
     [self refresh];
 }
@@ -260,6 +265,12 @@ typedef NS_ENUM(NSInteger, DetailSection) { Main, Schedule, Repeat, Alerts, Step
         default: return nil;
     }
 }
+- (CGFloat)tableView:(UITableView *)tableView heightForHeaderInSection:(NSInteger)section {
+    return [MHTTheme groupedHeaderHeight:[self tableView:tableView titleForHeaderInSection:section] inTable:tableView];
+}
+- (UIView *)tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section {
+    return [MHTTheme groupedHeaderView:[self tableView:tableView titleForHeaderInSection:section] inTable:tableView];
+}
 - (CGFloat)tableView:(UITableView *)tableView heightForRowAtIndexPath:(NSIndexPath *)path { return path.section == Notes ? 128 : 44; }
 - (NSString *)label:(NSString *)key {
     NSDictionary *labels = @{@"completed":MHTText(@"已完成", @"Completed"), @"importance":MHTText(@"重要", @"Important"),
@@ -304,6 +315,7 @@ typedef NS_ENUM(NSInteger, DetailSection) { Main, Schedule, Repeat, Alerts, Step
 }
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)path {
     UITableViewCell *cell = [[UITableViewCell alloc] initWithStyle:UITableViewCellStyleValue1 reuseIdentifier:nil];
+    [MHTTheme styleGroupedCell:cell];
     id item = self.sections[path.section][path.row];
     NSString *key = String(item);
     UIView *editor = path.section == Notes ? self.notesView : (path.section == Main && [key isEqual:@"title"]) ? self.titleField :
@@ -319,7 +331,7 @@ typedef NS_ENUM(NSInteger, DetailSection) { Main, Schedule, Repeat, Alerts, Step
     if (path.section == Steps) {
         BOOL done = Number(item[@"completed"]).boolValue;
         cell.textLabel.text = [NSString stringWithFormat:@"%@  %@", done ? @"✓" : @"○", String(item[@"title"])];
-        cell.textLabel.textColor = done ? [UIColor grayColor] : [UIColor blackColor];
+        cell.textLabel.textColor = done ? [MHTTheme paperMutedColor] : [MHTTheme paperTextColor];
         cell.accessoryType = UITableViewCellAccessoryNone;
     } else if (path.section == Files && Dict(item)) {
         cell.textLabel.text = String(item[@"name"]);
@@ -339,7 +351,7 @@ typedef NS_ENUM(NSInteger, DetailSection) { Main, Schedule, Repeat, Alerts, Step
             cell.accessoryView = toggle;
             cell.selectionStyle = UITableViewCellSelectionStyleNone;
         } else if (path.section == Alerts || path.section == Files) {
-            cell.textLabel.textColor = [UIColor colorWithRed:0.19 green:0.31 blue:0.52 alpha:1];
+            cell.textLabel.textColor = [MHTTheme groupedAccentColor];
         } else {
             NSString *value = [self value:key];
             cell.detailTextLabel.text = value.length ? value : None();
@@ -349,6 +361,7 @@ typedef NS_ENUM(NSInteger, DetailSection) { Main, Schedule, Repeat, Alerts, Step
             }
         }
     }
+    [MHTTheme styleGroupedAccessory:cell];
     return cell;
 }
 - (void)toggle:(UISwitch *)sender {

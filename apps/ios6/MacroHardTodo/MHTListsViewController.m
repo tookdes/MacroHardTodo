@@ -69,6 +69,7 @@ static UILabel *LeatherLabel(UIView *parent, CGRect frame, CGFloat size, NSInteg
     self.search.barStyle = UIBarStyleBlack;
     self.search.backgroundImage = [[UIImage alloc] init];
     self.search.delegate = self;
+    [MHTTheme styleSearchBar:self.search placeholder:nil];
     [header addSubview:self.search];
     self.tableView.tableHeaderView = header;
     UILongPressGestureRecognizer *hold = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(held:)];
@@ -154,7 +155,7 @@ static UILabel *LeatherLabel(UIView *parent, CGRect frame, CGFloat size, NSInteg
 
 - (void)refresh {
     self.title = MHTText(@"列表", @"Lists");
-    self.search.placeholder = MHTText(@"搜索任务", @"Search tasks");
+    [MHTTheme styleSearchBar:self.search placeholder:MHTText(@"搜索任务", @"Search tasks")];
     self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:MHTText(@"设置", @"Settings")
         style:UIBarButtonItemStyleBordered target:self action:@selector(settings)];
     self.toolbarItems = @[

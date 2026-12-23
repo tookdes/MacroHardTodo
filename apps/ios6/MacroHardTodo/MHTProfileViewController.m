@@ -8,9 +8,9 @@ static NSDictionary *ProfileValues(NSDictionary *db) {
     if (value) return value;
     NSDictionary *settings = db[@"settings"];
     NSMutableDictionary *local = [NSMutableDictionary dictionary];
-    local[@"name"] = settings[@"profileName"];
-    local[@"subtitle"] = settings[@"profileSubtitle"];
-    local[@"avatar"] = settings[@"avatar"];
+    SettingSet(local, @"name", settings[@"profileName"]);
+    SettingSet(local, @"subtitle", settings[@"profileSubtitle"]);
+    SettingSet(local, @"avatar", settings[@"avatar"]);
     return local;
 }
 
@@ -27,16 +27,16 @@ static void SaveProfileField(NSString *key, id change) {
     id previous = db[@"shared"][@"profile"];
     NSMutableDictionary *entry = [SettingObject(previous) mutableCopy] ?: [NSMutableDictionary dictionary];
     NSMutableDictionary *value = [ProfileValues(db) mutableCopy];
-    value[key] = ProfileChange(key, value[key], change);
+    SettingSet(value, key, ProfileChange(key, value[key], change));
     entry[@"value"] = value;
     MHTTouch(entry, db[@"deviceId"]);
     db[@"shared"][@"profile"] = entry;
     NSString *localKey = [@{@"name":@"profileName", @"subtitle":@"profileSubtitle", @"avatar":@"avatar"} objectForKey:key];
     id local = db[@"settings"][localKey];
-    db[@"settings"][localKey] = ProfileChange(key, local, change);
+    SettingSet(db[@"settings"], localKey, ProfileChange(key, local, change));
     if (!MHTSave()) {
-        db[@"settings"][localKey] = local;
-        db[@"shared"][@"profile"] = previous;
+        SettingSet(db[@"settings"], localKey, local);
+        SettingSet(db[@"shared"], @"profile", previous);
     }
 }
 
@@ -57,7 +57,7 @@ static void SaveProfileField(NSString *key, id change) {
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.title = MHTText(@"个人资料", @"Profile");
-    self.tableView.backgroundView = SettingLinen();
+    [MHTTheme styleGroupedTable:self.tableView];
     UITableViewCell *photo = SettingCell(MHTText(@"头像", @"Picture"));
     photo.selectionStyle = UITableViewCellSelectionStyleNone;
     _avatar = [[UIImageView alloc] initWithFrame:CGRectMake(0, 0, 64, 64)];
@@ -65,8 +65,10 @@ static void SaveProfileField(NSString *key, id change) {
     photo.accessoryView = _avatar;
     UITableViewCell *album = SettingCell(MHTText(@"从相册选择", @"Choose Photo"));
     album.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
+    [MHTTheme styleGroupedAccessory:album];
     UITableViewCell *camera = SettingCell(MHTText(@"拍照", @"Take Photo"));
     camera.accessoryType = UITableViewCellAccessoryDisclosureIndicator;
+    [MHTTheme styleGroupedAccessory:camera];
     _clear = SettingCell(MHTText(@"移除头像", @"Remove Picture"));
     NSMutableArray *pictures = [NSMutableArray arrayWithObject:photo];
     if ([UIImagePickerController isSourceTypeAvailable:UIImagePickerControllerSourceTypePhotoLibrary]) [pictures addObject:album];
@@ -76,7 +78,7 @@ static void SaveProfileField(NSString *key, id change) {
     [pictures addObject:_clear];
     UITextField *name = [UITextField new], *subtitle = [UITextField new];
     _fields = @[name, subtitle];
-    name.placeholder = @"MacroHard Todo";
+    [MHTTheme styleTextField:name placeholder:@"MacroHard Todo" blue:YES];
     name.clearButtonMode = subtitle.clearButtonMode = UITextFieldViewModeWhileEditing;
     _rows = @[pictures, @[SettingField(MHTText(@"昵称", @"Name"), name, self.view, self),
                           SettingField(MHTText(@"副标题", @"Subtitle"), subtitle, self.view, self)]];
@@ -92,11 +94,11 @@ static void SaveProfileField(NSString *key, id change) {
     UITextField *name = _fields[0], *subtitle = _fields[1];
     if (!name.isFirstResponder) name.text = SettingString(values[@"name"]);
     if (!subtitle.isFirstResponder) subtitle.text = SettingString(values[@"subtitle"]);
-    subtitle.placeholder = SettingString(store.db[@"settings"][@"webdavUser"]);
+    [MHTTheme styleTextField:subtitle placeholder:SettingString(store.db[@"settings"][@"webdavUser"]) blue:YES];
     NSString *rel = SettingString(SettingObject(values[@"avatar"])[@"relPath"]);
     NSString *path = rel.length ? [store attachmentPath:rel] : nil;
     _clear.userInteractionEnabled = rel.length > 0;
-    _clear.textLabel.textColor = rel.length ? [UIColor colorWithRed:0.72 green:0.1 blue:0.12 alpha:1] : [UIColor grayColor];
+    _clear.textLabel.textColor = rel.length ? [MHTTheme groupedDestructiveColor] : [MHTTheme groupedDisabledColor];
     UIImage *image = path ? [UIImage imageWithContentsOfFile:path] : nil;
     _avatar.image = image ?: [UIImage imageNamed:@"MHTDefaultAvatar"];
     if (image || !path || [_requestedPath isEqual:rel]) return;
@@ -134,6 +136,12 @@ static void SaveProfileField(NSString *key, id change) {
 }
 - (NSString *)tableView:(UITableView *)tableView titleForFooterInSection:(NSInteger)section {
     return section ? MHTText(@"个人资料通过 WebDAV 同步。留空可恢复默认值。", @"WebDAV syncs your profile. Leave a field blank to use its default.") : nil;
+}
+- (CGFloat)tableView:(UITableView *)tableView heightForFooterInSection:(NSInteger)section {
+    return [MHTTheme groupedFooterHeight:[self tableView:tableView titleForFooterInSection:section] inTable:tableView];
+}
+- (UIView *)tableView:(UITableView *)tableView viewForFooterInSection:(NSInteger)section {
+    return [MHTTheme groupedFooterView:[self tableView:tableView titleForFooterInSection:section] inTable:tableView];
 }
 - (UITableViewCell *)tableView:(UITableView *)tableView cellForRowAtIndexPath:(NSIndexPath *)path {
     return _rows[path.section][path.row];

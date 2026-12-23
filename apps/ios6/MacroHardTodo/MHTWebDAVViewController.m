@@ -32,10 +32,10 @@ static NSString *TrimField(UITextField *field) {
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.title = MHTText(@"WebDAV 同步", @"WebDAV Sync");
-    self.tableView.backgroundView = SettingLinen();
+    [MHTTheme styleGroupedTable:self.tableView];
     _url = [UITextField new];
     _url.keyboardType = UIKeyboardTypeURL;
-    _url.placeholder = @"https://…";
+    [MHTTheme styleTextField:_url placeholder:@"https://…" blue:YES];
     _user = [UITextField new];
     _password = [UITextField new];
     _passphrase = [UITextField new];
@@ -47,9 +47,9 @@ static NSString *TrimField(UITextField *field) {
     _lastSync.selectionStyle = UITableViewCellSelectionStyleNone;
     UITableViewCell *test = SettingCell(MHTText(@"测试连接", @"Test Connection"));
     UITableViewCell *sync = SettingCell(MHTText(@"立即同步", @"Sync Now"));
-    test.textLabel.textColor = sync.textLabel.textColor = [MHTTheme accent:nil];
+    test.textLabel.textColor = sync.textLabel.textColor = [MHTTheme groupedAccentColor];
     UITableViewCell *clear = SettingCell(MHTText(@"清除本机同步配置", @"Clear Local Sync Settings"));
-    clear.textLabel.textColor = [UIColor colorWithRed:0.72 green:0.1 blue:0.12 alpha:1];
+    clear.textLabel.textColor = [MHTTheme groupedDestructiveColor];
     _rows = @[
         @[SettingField(MHTText(@"地址", @"Server"), _url, self.view, self),
           SettingField(MHTText(@"账号", @"Username"), _user, self.view, self),
@@ -96,8 +96,8 @@ static NSString *TrimField(UITextField *field) {
     _encrypt.on = [settings[@"webdavEncrypt"] isEqual:@YES];
     _insecure.on = [secrets[@"webdavAllowInsecure"] isEqual:@YES];
     NSString *saved = MHTText(@"已保存", @"Saved"), *empty = MHTText(@"未设置", @"Not Set");
-    _password.placeholder = SettingString(secrets[@"webdavPassword"]).length ? saved : empty;
-    _passphrase.placeholder = SettingString(secrets[@"webdavPassphrase"]).length ? saved : empty;
+    [MHTTheme styleTextField:_password placeholder:SettingString(secrets[@"webdavPassword"]).length ? saved : empty blue:YES];
+    [MHTTheme styleTextField:_passphrase placeholder:SettingString(secrets[@"webdavPassphrase"]).length ? saved : empty blue:YES];
     [self updateDate:nil];
 }
 
@@ -223,6 +223,12 @@ static NSString *TrimField(UITextField *field) {
     if (section == 2) return MHTText(@"输入口令即启用数据文件加密，附件和头像除外。所有设备须使用相同口令。留空不变。",
         @"Entering a passphrase encrypts the document, not attachments or avatars. Use the same passphrase on every device. Leave blank to keep it.");
     return nil;
+}
+- (CGFloat)tableView:(UITableView *)tableView heightForFooterInSection:(NSInteger)section {
+    return [MHTTheme groupedFooterHeight:[self tableView:tableView titleForFooterInSection:section] inTable:tableView];
+}
+- (UIView *)tableView:(UITableView *)tableView viewForFooterInSection:(NSInteger)section {
+    return [MHTTheme groupedFooterView:[self tableView:tableView titleForFooterInSection:section] inTable:tableView];
 }
 
 - (void)tableView:(UITableView *)tableView didSelectRowAtIndexPath:(NSIndexPath *)path {

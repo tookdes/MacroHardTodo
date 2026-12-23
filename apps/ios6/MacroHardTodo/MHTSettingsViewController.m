@@ -16,7 +16,7 @@
 
 - (void)viewWillAppear:(BOOL)animated {
     [super viewWillAppear:animated];
-    self.tableView.backgroundView = SettingLinen();
+    [MHTTheme styleGroupedTable:self.tableView];
     [MHTTheme styleNavigation:self.navigationController];
     if (!_choiceKey) {
         self.title = MHTText(@"设置", @"Settings");
@@ -69,6 +69,12 @@
 - (NSString *)tableView:(UITableView *)tableView titleForHeaderInSection:(NSInteger)section {
     return [_headers[section] length] ? _headers[section] : nil;
 }
+- (CGFloat)tableView:(UITableView *)tableView heightForHeaderInSection:(NSInteger)section {
+    return [MHTTheme groupedHeaderHeight:[self tableView:tableView titleForHeaderInSection:section] inTable:tableView];
+}
+- (UIView *)tableView:(UITableView *)tableView viewForHeaderInSection:(NSInteger)section {
+    return [MHTTheme groupedHeaderView:[self tableView:tableView titleForHeaderInSection:section] inTable:tableView];
+}
 
 - (void)toggle:(UISwitch *)sender {
     NSString *key = sender.accessibilityIdentifier;
@@ -81,7 +87,7 @@
         settings[@"smartListVisibility"] = visibility;
     } else settings[key] = @(sender.on);
     if (!MHTSave()) {
-        settings[storageKey] = old;
+        SettingSet(settings, storageKey, old);
         sender.on = !sender.on;
     }
 }
@@ -98,6 +104,7 @@
     NSDictionary *settings = MHTCurrentStore().db[@"settings"];
     if (_choiceKey) {
         if ([row[0] isEqual:_selected]) cell.accessoryType = UITableViewCellAccessoryCheckmark;
+        [MHTTheme styleGroupedAccessory:cell];
         return cell;
     }
     NSString *key = row[0];
@@ -116,6 +123,7 @@
         cell.accessoryView = toggle;
         cell.selectionStyle = UITableViewCellSelectionStyleNone;
     }
+    [MHTTheme styleGroupedAccessory:cell];
     return cell;
 }
 
@@ -126,7 +134,7 @@
     if (_choiceKey) {
         id previous = settings[_choiceKey];
         settings[_choiceKey] = row[0];
-        if (!MHTSave()) { settings[_choiceKey] = previous; return; }
+        if (!MHTSave()) { SettingSet(settings, _choiceKey, previous); return; }
         [self.navigationController popViewControllerAnimated:YES];
         return;
     }

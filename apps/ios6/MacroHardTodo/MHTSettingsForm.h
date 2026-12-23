@@ -8,15 +8,13 @@ static inline NSDictionary *SettingObject(id value) {
     return [value isKindOfClass:[NSDictionary class]] ? value : nil;
 }
 
+static inline void SettingSet(NSMutableDictionary *dict, id<NSCopying> key, id value) {
+    if (value) dict[key] = value;
+    else [dict removeObjectForKey:key];
+}
+
 static inline UIView *SettingLinen(void) {
-    UIView *linen = [MHTTheme linenBackground];
-    if ([MHTCurrentStore().db[@"settings"][@"theme"] isEqual:@"dark"]) {
-        UIView *shade = [[UIView alloc] initWithFrame:linen.bounds];
-        shade.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-        shade.backgroundColor = [UIColor colorWithWhite:0 alpha:0.36];
-        [linen addSubview:shade];
-    }
-    return linen;
+    return [MHTTheme linenBackground];
 }
 
 static inline UITableViewCell *SettingCell(NSString *title) {
@@ -25,6 +23,7 @@ static inline UITableViewCell *SettingCell(NSString *title) {
     cell.textLabel.font = [UIFont boldSystemFontOfSize:16];
     cell.textLabel.adjustsFontSizeToFitWidth = YES;
     cell.detailTextLabel.adjustsFontSizeToFitWidth = YES;
+    [MHTTheme styleGroupedCell:cell];
     return cell;
 }
 
@@ -35,7 +34,7 @@ static inline UITableViewCell *SettingField(NSString *title, UITextField *field,
     UIView *content = cell.contentView;
     field.translatesAutoresizingMaskIntoConstraints = NO;
     field.font = [UIFont systemFontOfSize:16];
-    field.textColor = [UIColor colorWithRed:0.22 green:0.32 blue:0.47 alpha:1];
+    [MHTTheme styleTextField:field placeholder:nil blue:YES];
     field.contentVerticalAlignment = UIControlContentVerticalAlignmentCenter;
     field.textAlignment = NSTextAlignmentRight;
     field.accessibilityLabel = title;
