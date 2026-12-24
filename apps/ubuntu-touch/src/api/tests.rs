@@ -292,12 +292,20 @@ fn include_completed_and_collapsed_sections_settings() {
     let only_active = call("GET", &base_path, Value::Null);
     assert_eq!(rows(&only_active).len(), 1);
     assert_eq!(only_active[0]["id"], active["id"]);
-    let with_done = call("GET", &format!("{base_path}&includeCompleted=1"), Value::Null);
+    let with_done = call(
+        "GET",
+        &format!("{base_path}&includeCompleted=1"),
+        Value::Null,
+    );
     assert_eq!(rows(&with_done).len(), 2);
     assert_eq!(with_done[0]["id"], active["id"]);
     assert_eq!(with_done[1]["id"], done["id"]);
     assert_eq!(with_done[1]["completed"], true);
-    let completed_view = call("GET", "/tasks?view=completed&includeCompleted=1", Value::Null);
+    let completed_view = call(
+        "GET",
+        "/tasks?view=completed&includeCompleted=1",
+        Value::Null,
+    );
     assert_eq!(rows(&completed_view).len(), 1);
     let key = format!("list:{list_id}");
     let settings = call(

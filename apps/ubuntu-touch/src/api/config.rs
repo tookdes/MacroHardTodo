@@ -74,8 +74,7 @@ pub(super) fn patch(db: &mut Value, body: &Value) -> Reply {
                         }
                         _ => {
                             (name.starts_with("list:") || name.starts_with("smart:"))
-                                && v.as_array()
-                                    .is_some_and(|a| a.iter().all(Value::is_string))
+                                && v.as_array().is_some_and(|a| a.iter().all(Value::is_string))
                         }
                     };
                     if !valid {
