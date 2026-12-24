@@ -335,6 +335,47 @@ pub fn tasks_for_view(db: &Value, view: &str, query: &str, today: &str) -> Vec<V
     tasks.into_iter().cloned().collect()
 }
 
+/// Completed todos for the collapsible footer section of flat views (lists,
+/// My Day, Tomorrow, Important), ordered by completedAt descending.
+pub fn completed_tasks_for_view(db: &Value, view: &str, query: &str, today: &str) -> Vec<Value> {
+    let view = view.strip_prefix("smart:").unwrap_or(view);
+    if matches!(view, "planned" | "calendar" | "all" | "completed") {
+        return vec![];
+    }
+    let settings = &db["settings"];
+    let next = tomorrow(today).unwrap_or_default();
+    let query = query.to_lowercase();
+    let tokens: Vec<_> = query.split_whitespace().collect();
+    let mut names = HashMap::new();
+    if !tokens.is_empty() {
+        for l in active(&db["lists"]) {
+            names.insert(text(&l["id"]), text(&l["name"]));
+        }
+    }
+    let mut tasks: Vec<_> = active(&db["tasks"])
+        .filter(|t| {
+            if event(t) || t["completed"] != true {
+                return false;
+            }
+            match view {
+                "myday" => in_day(t, settings, today, true),
+                "tomorrow" => in_day(t, settings, &next, false),
+                "important" => t["importance"] == "high",
+                _ => t["listId"] == view.strip_prefix("list:").unwrap_or(view),
+            }
+        })
+        .filter(|t| {
+            matches_tokens(
+                t,
+                &tokens,
+                names.get(text(&t["listId"])).copied().unwrap_or_default(),
+            )
+        })
+        .collect();
+    tasks.sort_by(|a, b| number(&b["completedAt"]).total_cmp(&number(&a["completedAt"])));
+    tasks.into_iter().cloned().collect()
+}
+
 /// Sidebar badge counts for all six smart views and each nonempty list.
 /// As in core smartCounts/listCounts, upcoming events count even for views
 /// where tasks_for_view returns the todo tab only. Past events count as completed.
@@ -765,6 +806,39 @@ mod tests {
             json!({"eventsEnabled":false,"showDueTodayInMyDay":false,"showOverdueInMyDay":true});
         assert_eq!(ids(&db, "myday"), ["star", "past"]);
         assert_eq!(ids(&db, "tomorrow"), ["next"]);
+    }
+    #[test]
+    fn completed_footer_matches_core_rules_and_order() {
+        let done_ids = |db: &Value, view: &str, query: &str| -> Vec<String> {
+            completed_tasks_for_view(db, view, query, TODAY)
+                .iter()
+                .map(|t| text(&t["id"]).to_owned())
+                .collect()
+        };
+        let mut db = json!({
+            "lists":[{"id":"a","name":"Work"}],
+            "tasks":[
+                {"id":"early","listId":"a","title":"Alpha","completed":true,"completedAt":10},
+                {"id":"late","listId":"a","title":"Beta","completed":true,"completedAt":20,"importance":"high"},
+                {"id":"live","listId":"a","title":"Open"},
+                {"id":"myday","listId":"b","title":"Today done","completed":true,"completedAt":15,"myDay":TODAY},
+                {"id":"due_today","listId":"b","title":"Due today","completed":true,"completedAt":12,"dueDate":TODAY},
+                {"id":"overdue","listId":"b","title":"Late done","completed":true,"completedAt":25,"dueDate":"2026-02-10"},
+                {"id":"tom","listId":"b","title":"Tomorrow done","completed":true,"completedAt":18,"myDay":"2026-02-14"},
+                {"id":"ev","listId":"a","kind":"event","completed":true,"completedAt":99,"startDate":TODAY,"dueDate":TODAY}
+            ],
+            "settings":{"showDueTodayInMyDay":true,"showOverdueInMyDay":true}
+        });
+        assert_eq!(done_ids(&db, "list:a", ""), ["late", "early"]);
+        assert_eq!(done_ids(&db, "list:a", "alpha"), ["early"]);
+        assert_eq!(done_ids(&db, "smart:myday", ""), ["myday", "due_today"]);
+        assert_eq!(done_ids(&db, "tomorrow", ""), ["tom"]);
+        assert_eq!(done_ids(&db, "important", ""), ["late"]);
+        for view in ["planned", "calendar", "all", "completed"] {
+            assert!(done_ids(&db, view, "").is_empty(), "{view}");
+        }
+        db["settings"]["showDueTodayInMyDay"] = json!(false);
+        assert_eq!(done_ids(&db, "myday", ""), ["myday"]);
     }
     #[test]
     fn planned_local_dates_and_boundaries() {

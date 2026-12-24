@@ -225,8 +225,12 @@ impl Api {
                 } else {
                     arg("view").to_owned()
                 };
+                let mut tasks = domain::tasks_for_view(db, &view, arg("q"), &day);
+                if matches!(arg("includeCompleted"), "1" | "true") {
+                    tasks.extend(domain::completed_tasks_for_view(db, &view, arg("q"), &day));
+                }
                 Ok(Value::Array(
-                    domain::tasks_for_view(db, &view, arg("q"), &day)
+                    tasks
                         .into_iter()
                         .map(|mut t| {
                             if view == "planned" {

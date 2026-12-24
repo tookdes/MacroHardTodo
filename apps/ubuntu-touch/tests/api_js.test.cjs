@@ -120,6 +120,7 @@ test('write refresh supersedes in-flight poll; old requests and lower revisions 
   const searches = h.api.latest(), old = searches(), current = searches()
   assert.equal(old(), false); assert.equal(current(), true)
   assert.equal(h.api.tasksPath('', 'a&b', ' #x + '), '/tasks?list=a%26b&q=%23x%20%2B')
+  assert.equal(h.api.tasksPath('', 'a&b', ' #x + ', true), '/tasks?list=a%26b&q=%23x%20%2B&includeCompleted=1')
 })
 
 test('pruned pages cannot run late handlers or pop their replacement', () => {
@@ -217,6 +218,32 @@ test('sidebar respects smart visibility, mixed order, pinned list and collapsed 
   assert.deepEqual(plain(api.filterRows(tasks,0,true)).filter(r => r.heading).map(r => r.heading),['overdue','today','tomorrow','later'])
   assert.equal(api.filterRows(tasks,1,true).length,2)
   assert.equal(api.filterRows(tasks,2,false).length,0)
+  assert.deepEqual(plain(api.collapsedSections({}, 'list:custom', false)), ['completed'])
+  assert.deepEqual(plain(api.collapsedSections({}, 'smart:myday', false)), ['completed'])
+  assert.deepEqual(plain(api.collapsedSections({}, 'smart:tomorrow', false)), ['completed'])
+  assert.deepEqual(plain(api.collapsedSections({}, 'smart:important', false)), ['completed'])
+  assert.deepEqual(plain(api.collapsedSections({}, 'smart:planned', false)), [])
+  assert.deepEqual(plain(api.collapsedSections({}, 'list:custom', true)), [])
+  assert.deepEqual(plain(api.collapsedSections({collapsedSections:{'list:custom':[]}}, 'list:custom', false)), [])
+  const mixed = [
+    {id:'open', importance:'normal', completed:false},
+    {id:'done1', importance:'high', completed:true},
+    {id:'done2', importance:'normal', completed:true, dueDate:'2026-02-13'}
+  ]
+  const folded = plain(api.filterRows(mixed, 0, false, ['completed'], false))
+  assert.deepEqual(folded.map(r => r.id || r.heading), ['open', 'completed'])
+  assert.equal(folded[1].count, 2)
+  assert.equal(folded[1].folded, true)
+  const expanded = plain(api.filterRows(mixed, 0, false, [], false))
+  assert.deepEqual(expanded.map(r => r.id || r.heading), ['open', 'completed', 'done1', 'done2'])
+  assert.equal(expanded[1].folded, false)
+  assert.deepEqual(plain(api.filterRows(mixed, 1, false, [], false)).map(r => r.id || r.heading), ['completed', 'done1'])
+  assert.deepEqual(plain(api.filterRows([mixed[1]], 0, false, ['completed'], false)).map(r => r.id || r.heading), ['completed'])
+  assert.deepEqual(plain(api.filterRows([mixed[1], mixed[2]], 0, false, ['completed'], true)).map(r => r.id), ['done1', 'done2'])
+  const plannedFolded = plain(api.filterRows(tasks, 0, true, ['overdue'], false))
+  assert.equal(plannedFolded[0].heading, 'overdue')
+  assert.equal(plannedFolded[0].folded, true)
+  assert.equal(plannedFolded[1].heading, 'today')
 })
 
 test('native alarms resolve local dates, signed offsets, legacy and multiple reminders, omitting past and done', () => {

@@ -21,6 +21,7 @@ Page {
     readonly property string today: revision ? Qt.formatDate(new Date(), 'yyyy-MM-dd') : ''
     readonly property bool refreshing: app.syncing || !!snapshot.sync.running
     readonly property string sortKey: (snapshot.settings.sortBy || {})[viewKey] || 'manual'
+    readonly property var collapsed: Api.collapsedSections(snapshot.settings, viewKey, !!search.text.trim())
     readonly property var sorts: ['manual', 'due', 'added', 'alpha', 'importance']
     readonly property var names: {
         var result = {}
@@ -29,11 +30,20 @@ Page {
     }
     function reload() {
         var current = nextQuery()
-        app.request('GET', Api.tasksPath(view, listId, search.text), null, function (rows) {
+        app.request('GET', Api.tasksPath(view, listId, search.text, true), null, function (rows) {
             if (!current()) return
             tasks = rows
             loaded = true
         })
+    }
+    function toggleSection(section) {
+        var keys = collapsed.slice()
+        var i = keys.indexOf(section)
+        if (i >= 0) keys.splice(i, 1)
+        else keys.push(section)
+        var patch = {}
+        patch[viewKey] = keys
+        app.request('PATCH', '/settings', {collapsedSections:patch})
     }
     property bool initialized: false
     onRevisionChanged: if (initialized) { nextQuery(); queryTimer.restart() }
@@ -131,7 +141,7 @@ Page {
         id: taskList
         anchors { left: parent.left; right: parent.right; top: tools.bottom; bottom: composer.top }
         clip: true
-        model: Api.filterRows(page.tasks, filters.selectedIndex, page.view === 'planned')
+        model: Api.filterRows(page.tasks, filters.selectedIndex, page.view === 'planned', page.collapsed, page.view === 'completed')
         PullToRefresh { target: taskList; refreshing: page.refreshing; onRefresh: page.app.sync() }
         Label { anchors.centerIn: parent; visible: page.loaded && !taskList.count; text: page.app.tr('empty') }
         delegate: Loader {
@@ -142,12 +152,15 @@ Page {
     }
     Component {
         id: heading
-        Item {
-            height: units.gu(5)
+        ListItem {
+            height: units.gu(5.5)
+            onClicked: page.toggleSection(record.heading)
             Label {
-                anchors { left: parent.left; leftMargin: units.gu(2); verticalCenter: parent.verticalCenter }
-                text: page.app.tr(record.heading) + '  ' + record.count
+                anchors { left: parent.left; right: parent.right; leftMargin: units.gu(2); rightMargin: units.gu(2); verticalCenter: parent.verticalCenter }
+                text: (record.folded ? '▸  ' : '▾  ') + page.app.tr(record.heading) + ' (' + record.count + ')'
                 font.bold: true
+                elide: Text.ElideRight
+                textFormat: Text.PlainText
                 color: record.heading === 'overdue' ? theme.palette.normal.negative : theme.palette.normal.backgroundSecondaryText
             }
         }
@@ -190,6 +203,7 @@ Page {
                 Label {
                     width: parent.width; elide: Text.ElideRight; textFormat: Text.PlainText
                     text: row.task.title; font.strikeout: !!row.task.completed
+                    color: row.task.completed ? theme.palette.normal.backgroundSecondaryText : theme.palette.normal.backgroundText
                 }
                 Label {
                     width: parent.width; visible: !!text; elide: Text.ElideRight; textFormat: Text.PlainText

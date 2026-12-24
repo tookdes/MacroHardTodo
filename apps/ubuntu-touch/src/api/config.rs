@@ -22,13 +22,14 @@ const AUTO: &str = "webdavAutoSyncOnChange";
 
 pub(super) fn settings(db: &Value) -> Value {
     let src = &db["settings"];
-    let mut out = json!({"theme":"system","language":"system","myDayRollover":"off","collapsedGroups":[],"smartListVisibility":{},"sortBy":{}});
+    let mut out = json!({"theme":"system","language":"system","myDayRollover":"off","collapsedGroups":[],"collapsedSections":{},"smartListVisibility":{},"sortBy":{}});
     for key in FLAGS.iter().copied().chain([
         "theme",
         "language",
         "myDayRollover",
         "weekStartsOn",
         "collapsedGroups",
+        "collapsedSections",
         "smartListVisibility",
         "sortBy",
         "lastSyncAt",
@@ -54,20 +55,28 @@ pub(super) fn patch(db: &mut Value, body: &Value) -> Reply {
             "collapsedGroups" => value
                 .as_array()
                 .is_some_and(|a| a.iter().all(Value::is_string)),
-            "smartListVisibility" | "sortBy" => {
+            "smartListVisibility" | "sortBy" | "collapsedSections" => {
                 let fields = value.as_object().ok_or("INVALID_SETTINGS")?;
                 if !dst[key].is_object() {
                     dst[key] = json!({});
                 }
                 for (name, v) in fields {
-                    let valid = if key == "smartListVisibility" {
-                        (SMART.contains(&name.as_str()) || name == "calendar") && v.is_boolean()
-                    } else {
-                        (name.starts_with("list:") || name.starts_with("smart:"))
-                            && matches!(
-                                text(v),
-                                "manual" | "due" | "added" | "alpha" | "importance"
-                            )
+                    let valid = match key.as_str() {
+                        "smartListVisibility" => {
+                            (SMART.contains(&name.as_str()) || name == "calendar") && v.is_boolean()
+                        }
+                        "sortBy" => {
+                            (name.starts_with("list:") || name.starts_with("smart:"))
+                                && matches!(
+                                    text(v),
+                                    "manual" | "due" | "added" | "alpha" | "importance"
+                                )
+                        }
+                        _ => {
+                            (name.starts_with("list:") || name.starts_with("smart:"))
+                                && v.as_array()
+                                    .is_some_and(|a| a.iter().all(Value::is_string))
+                        }
                     };
                     if !valid {
                         return Err("INVALID_SETTINGS".into());

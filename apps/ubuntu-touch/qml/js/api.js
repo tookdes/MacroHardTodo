@@ -77,22 +77,52 @@ function latest() {
     }
 }
 
-function tasksPath(view, list, query) {
+function tasksPath(view, list, query, includeCompleted) {
     return '/tasks?' + (list ? 'list=' + encodeURIComponent(list) : 'view=' + encodeURIComponent(view)) +
-        '&q=' + encodeURIComponent(query.trim())
+        '&q=' + encodeURIComponent(query.trim()) + (includeCompleted ? '&includeCompleted=1' : '')
 }
 
-function filterRows(tasks, section, planned) {
+function defaultCollapsedSections(viewKey, hasQuery) {
+    if (hasQuery) return []
+    return viewKey.indexOf('list:') === 0 ||
+        viewKey === 'smart:myday' ||
+        viewKey === 'smart:tomorrow' ||
+        viewKey === 'smart:important'
+        ? ['completed']
+        : []
+}
+
+function collapsedSections(settings, viewKey, hasQuery) {
+    var all = settings && settings.collapsedSections
+    if (all && Array.isArray(all[viewKey])) return all[viewKey]
+    return defaultCollapsedSections(viewKey, hasQuery)
+}
+
+function filterRows(tasks, section, planned, collapsed, completedView) {
     var groups = ['overdue', 'today', 'tomorrow', 'later'], result = []
+    var folded = collapsed || []
     var filtered = tasks.filter(function (t) {
         return !section || (section === 1 ? t.importance === 'high' : !!t.dueDate)
     })
-    if (!planned) return filtered
-    groups.forEach(function (key) {
-        var rows = filtered.filter(function (t) { return t.plannedGroup === key })
-        if (rows.length) result.push({heading:key, count:rows.length})
-        result = result.concat(rows)
-    })
+    if (completedView) return filtered
+    var active = filtered.filter(function (t) { return !t.completed })
+    var done = filtered.filter(function (t) { return !!t.completed })
+    if (planned) {
+        groups.forEach(function (key) {
+            var rows = active.filter(function (t) { return t.plannedGroup === key })
+            if (!rows.length) return
+            var closed = folded.indexOf(key) !== -1
+            result.push({heading:key, count:rows.length, folded:closed})
+            if (!closed) result = result.concat(rows)
+        })
+    } else {
+        result = active
+    }
+    if (done.length) {
+        var doneClosed = folded.indexOf('completed') !== -1
+        result.push({heading:'completed', count:done.length, folded:doneClosed})
+        if (!doneClosed) result = result.concat(done)
+    }
     return result
 }
 

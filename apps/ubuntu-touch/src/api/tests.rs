@@ -276,6 +276,56 @@ fn starring_moves_task_to_top_unless_disabled() {
     assert_eq!(kept["order"], -1);
 }
 #[test]
+fn include_completed_and_collapsed_sections_settings() {
+    let (_dir, api) = setup();
+    let call = |m, p: &str, b| api.dispatch(m, p, b).unwrap();
+    let list = call("POST", "/lists", json!({"name":"Shopping"}));
+    let list_id = text(&list["id"]).to_owned();
+    let active = call("POST", "/tasks", json!({"title":"Milk","listId":list_id}));
+    let done = call("POST", "/tasks", json!({"title":"Bread","listId":list_id}));
+    call(
+        "PATCH",
+        &format!("/tasks/{}", text(&done["id"])),
+        json!({"completed":true}),
+    );
+    let base_path = format!("/tasks?list={list_id}");
+    let only_active = call("GET", &base_path, Value::Null);
+    assert_eq!(rows(&only_active).len(), 1);
+    assert_eq!(only_active[0]["id"], active["id"]);
+    let with_done = call("GET", &format!("{base_path}&includeCompleted=1"), Value::Null);
+    assert_eq!(rows(&with_done).len(), 2);
+    assert_eq!(with_done[0]["id"], active["id"]);
+    assert_eq!(with_done[1]["id"], done["id"]);
+    assert_eq!(with_done[1]["completed"], true);
+    let completed_view = call("GET", "/tasks?view=completed&includeCompleted=1", Value::Null);
+    assert_eq!(rows(&completed_view).len(), 1);
+    let key = format!("list:{list_id}");
+    let settings = call(
+        "PATCH",
+        "/settings",
+        json!({"collapsedSections":{key.clone():[]}}),
+    );
+    assert_eq!(settings["collapsedSections"][&key], json!([]));
+    call(
+        "PATCH",
+        "/settings",
+        json!({"collapsedSections":{"smart:planned":["overdue"]}}),
+    );
+    let state = call("GET", "/state", Value::Null);
+    assert_eq!(state["settings"]["collapsedSections"][&key], json!([]));
+    assert_eq!(
+        state["settings"]["collapsedSections"]["smart:planned"],
+        json!(["overdue"])
+    );
+    for bad in [
+        json!({"collapsedSections":{"bad":[]}}),
+        json!({"collapsedSections":{"list:x":[1]}}),
+        json!({"collapsedSections":[]}),
+    ] {
+        assert!(api.dispatch("PATCH", "/settings", bad).is_err());
+    }
+}
+#[test]
 fn rollover_prompt_and_auto_are_persisted() {
     for mode in ["prompt", "auto"] {
         let (_dir, api) = setup();
