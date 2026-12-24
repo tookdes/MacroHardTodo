@@ -90,13 +90,11 @@ if (!skipRust) {
   }
   runStep("Rust check", "cargo", [
     "check",
-    "--release",
     "--manifest-path",
     "apps/desktop/src-tauri/Cargo.toml",
   ]);
   runStep("Rust unit tests", "cargo", [
     "test",
-    "--release",
     "--manifest-path",
     "apps/desktop/src-tauri/Cargo.toml",
     "--lib",

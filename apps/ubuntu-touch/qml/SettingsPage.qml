@@ -11,7 +11,7 @@ Page {
     property var client: Api.pageClient(app)
     Component.onDestruction: client.close()
     property var prefs: app && app.dbState ? app.dbState.settings || {} : ({})
-    property var smart: ['myday','tomorrow','important','planned','all','completed']
+    property var smart: ['tomorrow','important','planned','all','completed']
     function tr(key) { return Forms.t(app && app.language, key) }
     function update(key, value) {
         var change = {}
@@ -76,7 +76,7 @@ Page {
                 model: page.smart
                 FormSwitch {
                     caption: page.tr(modelData)
-                    current: (page.prefs.smartListVisibility || {})[modelData] !== false
+                    current: Api.smartEnabled(page.prefs.smartListVisibility, modelData)
                     onToggled: {
                         var patch = {}
                         patch[modelData] = nextValue

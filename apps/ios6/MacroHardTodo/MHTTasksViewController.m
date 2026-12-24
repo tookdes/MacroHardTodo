@@ -369,7 +369,7 @@ static NSMutableDictionary *Task(NSString *key) { return MHTFind(MHTCurrentStore
     [self.view endEditing:YES];
     NSMutableDictionary *task = Task(key);
     if (!task) return;
-    task[@"importance"] = IsStarred(task) ? @"normal" : @"high";
+    [MHTDomain setTask:task starred:!IsStarred(task) database:MHTCurrentStore().db];
     MHTTouch(task, MHTCurrentStore().db[@"deviceId"]);
     MHTSave();
 }
@@ -467,7 +467,7 @@ static NSMutableDictionary *Task(NSString *key) { return MHTFind(MHTCurrentStore
         if (!item) return;
         if (index == destructive) { [weakSelf removeTask:key]; return; }
         if (index == 1) { [weakSelf moveTask:key]; return; }
-        if (!index) item[@"importance"] = high ? @"normal" : @"high";
+        if (!index) [MHTDomain setTask:item starred:!high database:MHTCurrentStore().db];
         else if (!IsEvent(item)) item[@"myDay"] = inDay ? [NSNull null] : [MHTDomain today];
         else return;
         MHTTouch(item, MHTCurrentStore().db[@"deviceId"]);

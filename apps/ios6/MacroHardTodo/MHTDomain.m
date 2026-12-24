@@ -416,6 +416,23 @@ static NSDate *NextDate(NSCalendar *cal, NSDate *start, NSDictionary *rule) {
     return [times.allObjects sortedArrayUsingSelector:@selector(compare:)];
 }
 
++ (void)setTask:(NSMutableDictionary *)task starred:(BOOL)starred database:(NSDictionary *)db {
+    if (!Dict(task)) return;
+    BOOL was = Star(task);
+    task[@"importance"] = starred ? @"high" : @"normal";
+    if (!starred || was || [Dict(db[@"settings"])[@"moveStarredToTop"] isEqual:@NO]) return;
+    NSNumber *first = nil;
+    for (NSDictionary *t in Array(db[@"tasks"])) {
+        if (!Live(t) || t == task || [t[@"id"] isEqual:task[@"id"]] || ![t[@"listId"] isEqual:task[@"listId"]]) continue;
+        NSNumber *order = Number(t[@"order"]) ?: @0;
+        if (!first || [order compare:first] == NSOrderedAscending) first = order;
+    }
+    if (first && [(Number(task[@"order"]) ?: @0) compare:first] != NSOrderedAscending) {
+        double top = first.doubleValue - 1;
+        task[@"order"] = top == floor(top) && fabs(top) < 9e15 ? @((long long)top) : @(top);
+    }
+}
+
 + (NSMutableDictionary *)buildNextTask:(NSDictionary *)task database:(NSDictionary *)db today:(NSString *)today {
     if (!Live(task) || Event(task)) return nil;
     NSDictionary *rule = Dict(task[@"recurrence"]);

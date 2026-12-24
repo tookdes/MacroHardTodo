@@ -12,4 +12,7 @@
 + (void)applyRollover:(NSMutableDictionary *)db today:(NSString *)today accept:(BOOL)accept;
 // Distinct local schedule instants, in ascending Unix milliseconds (including past times).
 + (NSArray *)reminderTimes:(NSDictionary *)task;
+// Sets importance in place. Like core toggleImportance, a newly starred task moves
+// ahead of its live list siblings unless settings.moveStarredToTop is false.
++ (void)setTask:(NSMutableDictionary *)task starred:(BOOL)starred database:(NSDictionary *)db;
 @end

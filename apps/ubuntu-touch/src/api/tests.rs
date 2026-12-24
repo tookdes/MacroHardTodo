@@ -239,6 +239,43 @@ fn debounced_sync_and_lazy_avatar_refresh() {
     assert!(wire.contains("One") && wire.contains("Two") && !wire.contains("private-"));
 }
 #[test]
+fn starring_moves_task_to_top_unless_disabled() {
+    let (_dir, api) = setup();
+    let call = |m, p: &str, b| api.dispatch(m, p, b).unwrap();
+    let ids: Vec<String> = ["a", "b", "c"]
+        .iter()
+        .map(|t| text(&call("POST", "/tasks", json!({ "title": t }))["id"]).to_owned())
+        .collect();
+    let first = || text(&call("GET", "/tasks?list=list_default", Value::Null)[0]["id"]).to_owned();
+    assert_eq!(first(), ids[2]);
+    let starred = call(
+        "PATCH",
+        &format!("/tasks/{}", ids[0]),
+        json!({"importance":"high"}),
+    );
+    assert_eq!(starred["order"], -3);
+    assert_eq!(first(), ids[0]);
+    // Re-starring or unstarring keeps the manual position.
+    call(
+        "PATCH",
+        &format!("/tasks/{}", ids[0]),
+        json!({"importance":"high"}),
+    );
+    call(
+        "PATCH",
+        &format!("/tasks/{}", ids[0]),
+        json!({"importance":"normal"}),
+    );
+    assert_eq!(first(), ids[0]);
+    call("PATCH", "/settings", json!({"moveStarredToTop":false}));
+    let kept = call(
+        "PATCH",
+        &format!("/tasks/{}", ids[1]),
+        json!({"importance":"high"}),
+    );
+    assert_eq!(kept["order"], -1);
+}
+#[test]
 fn rollover_prompt_and_auto_are_persisted() {
     for mode in ["prompt", "auto"] {
         let (_dir, api) = setup();

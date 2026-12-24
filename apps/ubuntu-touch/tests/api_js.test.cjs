@@ -206,6 +206,13 @@ test('sidebar respects smart visibility, mixed order, pinned list and collapsed 
   assert.deepEqual(rows(), ['myday','list_default','g','y'])
   state.settings.collapsedGroups = []
   assert.deepEqual(rows(), ['myday','list_default','g','x','y'])
+  // My Day stays pinned; Tomorrow is opt-in like core DEFAULT_SETTINGS.
+  state.settings = {collapsedGroups:[], smartListVisibility:{myday:false}}
+  assert.deepEqual(rows().slice(0, 5), ['myday','important','planned','all','completed'])
+  state.settings.smartListVisibility.tomorrow = true
+  assert.deepEqual(rows().slice(0, 2), ['myday','tomorrow'])
+  assert.equal(api.smartEnabled(undefined, 'tomorrow'), false)
+  assert.equal(api.smartEnabled({}, 'planned'), true)
   const tasks = ['later','today','overdue','tomorrow'].map(plannedGroup => ({plannedGroup, importance:plannedGroup === 'later' ? 'high':'normal'}))
   assert.deepEqual(plain(api.filterRows(tasks,0,true)).filter(r => r.heading).map(r => r.heading),['overdue','today','tomorrow','later'])
   assert.equal(api.filterRows(tasks,1,true).length,2)

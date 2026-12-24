@@ -371,7 +371,7 @@ typedef NS_ENUM(NSInteger, DetailSection) { Main, Schedule, Repeat, Alerts, Step
     if (!task) return;
     if ([key isEqual:@"completed"]) MHTSetCompleted(self.taskID, sender.on);
     else {
-        if ([key isEqual:@"importance"]) task[key] = sender.on ? @"high" : @"normal";
+        if ([key isEqual:@"importance"]) [MHTDomain setTask:task starred:sender.on database:MHTCurrentStore().db];
         else task[key] = sender.on ? [MHTDomain today] : [NSNull null];
         [self save:task];
     }

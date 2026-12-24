@@ -165,6 +165,7 @@ fn reminders(task: &mut Value, body: &Value) -> Result<(), String> {
 fn edit_task(db: &mut Value, id: &str, body: &Value, day: &str) -> Reply {
     let mut task = find(&db["tasks"], id)?.clone();
     let completed = task["completed"] == true;
+    let starred = task["importance"] == "high";
     for (key, v) in body.as_object().ok_or("INVALID_TASK")? {
         match key.as_str() {
             "title" => task[key] = label(v)?.into(),
@@ -196,6 +197,21 @@ fn edit_task(db: &mut Value, id: &str, body: &Value, day: &str) -> Reply {
             }
             "recurrence" | "reminders" | "reminderAt" => {}
             _ => return Err("INVALID_TASK".into()),
+        }
+    }
+    // As in core toggleImportance: a newly starred task jumps ahead of its live siblings.
+    if !starred && task["importance"] == "high" && db["settings"]["moveStarredToTop"] != false {
+        let first = active(&db["tasks"])
+            .filter(|t| t["id"] != task["id"] && t["listId"] == task["listId"])
+            .map(order)
+            .reduce(f64::min);
+        if let Some(first) = first.filter(|first| order(&task) >= *first) {
+            let top = first - 1.0;
+            task["order"] = if top.fract() == 0.0 {
+                json!(top as i64)
+            } else {
+                json!(top)
+            };
         }
     }
     if let Some(rule) = body.get("recurrence") {

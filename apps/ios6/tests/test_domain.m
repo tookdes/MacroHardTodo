@@ -87,6 +87,25 @@ static void QuickAndRollover(void) {
     Check([carry[@"updatedAt"] isEqual:@9000000000001LL] && [db[@"settings"][@"myDayRolloverWatermark"] isEqual:Today]);
 }
 
+// Core toggleImportance: newly starred tasks move ahead of live siblings in the same list.
+static void Starring(void) {
+    NSMutableDictionary *db = MHTMutableCopy(@{@"settings":@{}, @"tasks":@[
+        @{@"id":@"a", @"listId":@"l", @"order":@2}, @{@"id":@"b", @"listId":@"l", @"order":@0.5},
+        @{@"id":@"c", @"listId":@"l", @"order":@1}, @{@"id":@"gone", @"listId":@"l", @"order":@(-9), @"deletedAt":@1},
+        @{@"id":@"other", @"listId":@"m", @"order":@(-5)}]});
+    NSMutableDictionary *a = db[@"tasks"][0], *b = db[@"tasks"][1], *c = db[@"tasks"][2];
+    [MHTDomain setTask:a starred:YES database:db];
+    Check([a[@"importance"] isEqual:@"high"] && [a[@"order"] isEqual:@(-0.5)]);
+    [MHTDomain setTask:a starred:YES database:db];
+    [MHTDomain setTask:a starred:NO database:db];
+    Check([a[@"importance"] isEqual:@"normal"] && [a[@"order"] isEqual:@(-0.5)]);
+    [MHTDomain setTask:b starred:YES database:db];
+    Check([b[@"order"] isEqual:@(-1.5)]);
+    db[@"settings"][@"moveStarredToTop"] = @NO;
+    [MHTDomain setTask:c starred:YES database:db];
+    Check([c[@"importance"] isEqual:@"high"] && [c[@"order"] isEqual:@1]);
+}
+
 static NSString *Next(NSString *due, NSDictionary *rule) {
     return [MHTDomain buildNextTask:@{@"id":@"t", @"dueDate":due, @"recurrence":rule} database:@{@"deviceId":@"dev"} today:Today][@"dueDate"];
 }
@@ -154,6 +173,7 @@ void MHTTestDomain(NSDictionary *fixture) {
         [NSTimeZone setDefaultTimeZone:[NSTimeZone timeZoneForSecondsFromGMT:0]];
         Views(fixture);
         QuickAndRollover();
+        Starring();
         Recurrence();
         Reminders();
         [NSTimeZone setDefaultTimeZone:[NSTimeZone timeZoneWithName:@"America/New_York"]];

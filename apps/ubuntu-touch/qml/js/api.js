@@ -96,13 +96,20 @@ function filterRows(tasks, section, planned) {
     return result
 }
 
+function smartEnabled(visibility, id) {
+    return id === 'tomorrow' ? (visibility || {})[id] === true : (visibility || {})[id] !== false
+}
+
 function sidebar(state) {
     var lists = {}, groups = {}, rows = [], settings = state.settings
     state.lists.forEach(function (l) { lists[':' + l.id] = l })
     state.groups.forEach(function (g) { groups[':' + g.id] = g })
-    ;['myday', 'tomorrow', 'important', 'planned', 'all', 'completed'].forEach(function (id) {
+    // As in core: My Day is pinned; Tomorrow is opt-in; the rest are opt-out.
+    var visibility = settings.smartListVisibility || {}
+    rows.push({smart:'myday', count:state.smartCounts.myday || 0})
+    ;['tomorrow', 'important', 'planned', 'all', 'completed'].forEach(function (id) {
         var count = state.smartCounts[id] || 0
-        if ((settings.smartListVisibility || {})[id] !== false && (!settings.autoHideEmptySmartLists || count))
+        if (smartEnabled(visibility, id) && (!settings.autoHideEmptySmartLists || count))
             rows.push({smart:id, count:count})
     })
     function list(id, nested) {
