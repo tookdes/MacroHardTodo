@@ -24,6 +24,11 @@ Run individual commands from the repository root as needed.
 
 | Goal | Command |
 | --- | --- |
+| iOS 6 host & WebDAV tests | `npm run ios6:test` |
+| iOS 6 UI contract checks | `python3 -B apps/ios6/tests/test_ui_contracts.py` |
+| iOS 6 Release `.deb` package | `sh apps/ios6/scripts/build-ios-deb.sh` |
+| Ubuntu Touch Rust + bridge tests | `npm run ut:test` |
+| Cross-client MHT1 interop | `python3 -B tests/native_interop.py <ut-release-bin>` |
 | Vitest | `npm test` |
 | Frontend build | `npm run build` |
 | Desktop installer | `npm run tauri build` |
@@ -34,6 +39,8 @@ Look for exit code 0. For missing mobile modules, check the separate mobile inst
 
 ## Repository map
 
+- [apps/ios6](../apps/ios6) — native iOS 6 (ARMv7 Objective-C + C99) client
+- [apps/ubuntu-touch](../apps/ubuntu-touch) — native Ubuntu Touch (Qt 5.6 / QML + Rust) client
 - [packages/core](../packages/core) — shared data model, state and sync
 - [apps/desktop](../apps/desktop) — React / Tauri
 - [apps/mobile](../apps/mobile) — Expo / React Native

@@ -1,13 +1,10 @@
 name: Release
 
 on:
-  push:
-    tags:
-      - "v*"
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag (e.g. v0.1.0)"
+        description: "Release tag (e.g. v0.4.4-beta.1)"
         required: true
         type: string
 
@@ -36,11 +33,7 @@ jobs:
       - name: Resolve and validate release tag
         id: meta
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            TAG="${{ inputs.tag }}"
-          else
-            TAG="${GITHUB_REF_NAME}"
-          fi
+          TAG="${{ inputs.tag }}"
           node scripts/check-release.mjs --tag "${TAG}"
           PRE=$(node scripts/check-release.mjs --is-prerelease "${TAG}")
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
@@ -96,15 +89,17 @@ jobs:
             cat <<'EOF'
           ## 安装包说明
 
+          - **iOS 6（已越狱 ARMv7，iOS 6.0–10.x）**：`com.macrohardtodo.ios6_*_iphoneos-arm.deb`（详见 [apps/ios6/README.md](https://github.com/${{ github.repository }}/blob/master/apps/ios6/README.md)）
+          - **Ubuntu Touch（armhf）**：可按 [apps/ubuntu-touch/README.md](https://github.com/${{ github.repository }}/blob/master/apps/ubuntu-touch/README.md) 构建 `.click` 安装包
           - **Windows**：下载 `*_x64-setup.exe`（NSIS 中文安装向导，无需管理员权限）或 `*_windows_x64_portable.zip`（免安装压缩包）
           - **macOS**：Apple Silicon（M1–M4）下载 `*_aarch64.dmg`，Intel 机型下载 `*_x64.dmg`
           - **Linux**：下载 `*.AppImage`（通用，内置 `AppImageUpdate` `.zsync` 增量更新元数据）或 `*.deb`（Debian / Ubuntu）
           - **Android**：绝大多数主流手机请下载 `*_android-arm64-v8a.apk`；老旧 32 位设备选 `armeabi-v7a`，模拟器/x86 设备选 `x86` 或 `x86_64`
-          - **iOS（需 iOS 16.4+）**：下载 `*_ios_unsigned.ipa`，使用 Sideloadly / AltStore 免费签名侧载（详见 [docs/ios-sideload.zh-CN.md](https://github.com/lei-ctyh/MacroHardTodo/blob/master/docs/ios-sideload.zh-CN.md)）
+          - **iOS（需 iOS 16.4+）**：下载 `*_ios_unsigned.ipa`，使用 Sideloadly / AltStore 免费签名侧载（详见 [docs/ios-sideload.zh-CN.md](https://github.com/${{ github.repository }}/blob/master/docs/ios-sideload.zh-CN.md)）
 
-          > **安全提示**：开源项目暂未购买商业代码签名证书。Windows 首次运行若弹出 SmartScreen 拦截，请点击「更多信息」→「仍要运行」；macOS 若提示无法验证开发者，请在「系统设置 → 隐私与安全性」中点击「仍要打开」。所有产物均由 GitHub Actions 公开源码自动构建，可通过附件 `SHA256SUMS.txt` 校验完整性。
+          > **安全提示**：开源项目暂未购买商业代码签名证书。Windows 首次运行若弹出 SmartScreen 拦截，请点击「更多信息」→「仍要运行」；macOS 若提示无法验证开发者，请在「系统设置 → 隐私与安全性」中点击「仍要打开」。建议下载后通过 `SHA256SUMS.txt` 校验完整性。
 
-          完整变更记录见 [CHANGELOG.md](https://github.com/lei-ctyh/MacroHardTodo/blob/master/CHANGELOG.md)。
+          完整变更记录见 [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/master/CHANGELOG.md)。
           EOF
           } > release-body.md
 

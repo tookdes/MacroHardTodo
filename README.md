@@ -1,146 +1,88 @@
 <div align="center">
   <img src="packages/assets/logo.png" alt="MacroHard Todo" width="84" height="84" />
-  <h1>MacroHard Todo</h1>
-  <p>An open-source Microsoft To Do alternative. Keep your lists locally, sync through your own WebDAV server, and use desktop widgets, a built-in calendar, and MCP for AI tools.</p>
+  <h1>MacroHard Todo — Legacy &amp; Native Mobile Fork</h1>
+  <p>Focused fork of MacroHard Todo maintaining native clients for <strong>iOS 6 (ARMv7)</strong> and <strong>Ubuntu Touch (armhf)</strong> with shared WebDAV sync and MHT1 end-to-end encryption.</p>
   <p><strong>English</strong> · <a href="README.zh-CN.md">简体中文</a></p>
   <p>
-    <a href="https://lei-ctyh.github.io/MacroHardTodo/">Website</a> ·
-    <a href="https://lei-ctyh.github.io/MacroHardTodo/demo/?lang=en">Try in browser</a> ·
-    <a href="https://github.com/lei-ctyh/MacroHardTodo/releases/latest">Download</a> ·
+    <a href="https://github.com/tookdes/MacroHardTodo/releases">Releases</a> ·
+    <a href="apps/ios6/README.md">iOS 6 Client</a> ·
+    <a href="apps/ubuntu-touch/README.md">Ubuntu Touch Client</a> ·
     <a href="docs/README.md">Documentation</a>
   </p>
   <p>
-    <a href="https://github.com/lei-ctyh/MacroHardTodo/releases"><img src="https://img.shields.io/github/v/release/lei-ctyh/MacroHardTodo?style=flat-square&color=2564cf" alt="Release" /></a>
-    <a href="https://www.npmjs.com/package/macrohard-todo-mcp"><img src="https://img.shields.io/npm/v/macrohard-todo-mcp?style=flat-square&label=npm%20MCP&color=7c3aed" alt="npm macrohard-todo-mcp" /></a>
-    <a href="https://github.com/lei-ctyh/MacroHardTodo/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/lei-ctyh/MacroHardTodo/ci.yml?branch=master&style=flat-square&label=CI" alt="CI" /></a>
+    <a href="https://github.com/tookdes/MacroHardTodo/releases"><img src="https://img.shields.io/github/v/release/tookdes/MacroHardTodo?include_prereleases&style=flat-square&color=2564cf" alt="Release" /></a>
+    <a href="https://github.com/tookdes/MacroHardTodo/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/tookdes/MacroHardTodo/ci.yml?branch=master&style=flat-square&label=CI" alt="CI" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Tauri-v2-24C8DB?style=flat-square" alt="Tauri v2" />
-    <img src="https://img.shields.io/badge/Expo-SDK_58-000020?style=flat-square" alt="Expo SDK 58" />
-    <a href="https://linux.do/"><img src="https://img.shields.io/badge/Community-LINUX_DO-1c1c1e?style=flat-square" alt="LINUX DO" /></a>
+    <img src="https://img.shields.io/badge/iOS-6.0--10.x_(ARMv7)-007AFF?style=flat-square" alt="iOS 6.0-10.x ARMv7" />
+    <img src="https://img.shields.io/badge/Ubuntu_Touch-16.04_(armhf)-E95420?style=flat-square" alt="Ubuntu Touch 16.04 armhf" />
   </p>
 </div>
 
-**Contents** · [Overview](#overview) · [Preview](#preview) · [Installation](#installation) · [Quick start](#quick-start) · [Guides](#guides) · [Development](#development) · [Community](#community) · [License](#license)
+**Contents** · [Fork Scope](#fork-scope) · [Native Clients](#native-clients) · [Installation](#installation) · [WebDAV Sync & Interop](#webdav-sync--interop) · [Development & Testing](#development--testing) · [Community & Upstream](#community--upstream) · [License](#license)
 
-## Overview
+## Fork Scope
 
-MacroHard Todo brings My Day, Planned, and grouped lists to Windows, macOS, Linux, Android, and iOS. Start locally right away and connect other devices whenever you want.
+This repository (`tookdes/MacroHardTodo`, forked from [`lei-ctyh/MacroHardTodo`](https://github.com/lei-ctyh/MacroHardTodo)) focuses on building and maintaining lightweight, truly native **iOS 6** and **Ubuntu Touch** task clients that stay wire-compatible with the MacroHard Todo ecosystem (`packages/core`).
 
-- **Daily planning.** Plan Today and Tomorrow, roll over unfinished tasks, mix folders and lists in the sidebar, and write notes in Markdown.
-- **Calendar & scheduling.** Open a weekly timeline beside any list and drag tasks into focus blocks. Supports events, Chinese lunar dates, and statutory workday recurrence.
-- **Desktop & Android widgets.** Keep day, week, month, or list widgets on your desktop, or check off and quick-add tasks from Android home-screen widgets.
-- **Local storage & WebDAV sync.** Saves data on your device with 21 days of automatic local backups, and syncs across devices over any WebDAV server (Nextcloud, Jianguoyun, NAS, etc.).
-- **Import from Microsoft To Do.** Sign in with your Microsoft account in Settings to preview and bring over your existing lists.
-- **AI tools via MCP & CLI.** Connect Claude, Cursor, or Codex with `npx -y macrohard-todo-mcp` to read and batch-update tasks, with confirmation before deleting tasks or creating lists.
+Instead of shipping Electron/React Native wrappers to constrained or legacy hardware, both native clients speak the exact shared `data.json` schema, entity-level last-writer-wins merge rules, **MHT1** encryption (`Argon2id` + `AES-256-GCM`), and `attachments/` WebDAV layout—allowing seamless multi-device sync alongside desktop (`apps/desktop`), modern mobile (`apps/mobile`), and AI tools (`apps/agent-bridge`).
 
-## Preview
+## Native Clients
 
-![MacroHard Todo Desktop Walkthrough](docs/screenshots/desktop-demo-en.gif)
+### 1. iOS 6 Client (`apps/ios6`) — Universal ARMv7 (`iOS 6.0–10.x`)
 
-### Calendar and weekly scheduling
+Built in Objective-C (ARC) + C99 with Theos, targeting `/Applications/MacroHardTodo.app` across 3.5-inch iPhones, 4-inch iPhones, and iPad (`UISplitViewController`).
 
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <img src="docs/screenshots/calendar-week-en.png" alt="My Day with side-by-side weekly calendar" />
-      <br /><sub>Drag tasks from My Day onto the weekly timeline</sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="docs/screenshots/calendar-en.png" alt="Monthly calendar view" />
-      <br /><sub>Monthly calendar with list colors, events, and holidays</sub>
-    </td>
-  </tr>
-</table>
+- **Classic UIKit + Light/Dark Themes**: Textured leather sidebar & paper/linen views with configurable **System / Light / Dark** appearance, high-contrast dark grouped headers/surfaces, custom profile name/subtitle/avatar sync, and list accent colors.
+- **Full Task Workflow**: Smart views (**My Day**, **Tomorrow**, **Important**, **Planned**, **Calendar**, **All**, **Completed**), mixed top-level lists & collapsible groups, search bar, sub-steps, starred-task top ordering, tags, notes, completion sounds, local notifications, and app badge modes.
+- **Recurrence & CN Holidays**: Daily, weekly, monthly, yearly, and Chinese statutory workday recurrence powered by the shared C99 table (`CoreC/mht_cn_holidays.c`).
+- **Attachments & Sync**: Photo/camera/document attachments with offline caching, lazy avatar fetch, 21-day backup rotation, and WebDAV sync with optional **MHT1** E2EE (`CoreC/mht_crypto.c`) and per-endpoint TLS opt-in.
+- **Localization**: Simplified Chinese (`zh-Hans`) and English (`en`).
 
-### Desktop widgets
+See [apps/ios6/README.md](apps/ios6/README.md) for host tests and `.deb` packaging details.
 
-<table>
-  <tr>
-    <td align="center" width="40%">
-      <img src="docs/screenshots/widget-en.png" alt="Desktop list widget" height="300" />
-      <br /><sub>List widget</sub>
-    </td>
-    <td align="center" width="60%">
-      <img src="docs/screenshots/widget-month-en.png" alt="Desktop month widget" height="300" />
-      <br /><sub>Month widget with daily agenda</sub>
-    </td>
-  </tr>
-</table>
+### 2. Ubuntu Touch Client (`apps/ubuntu-touch`) — `ubuntu-sdk-16.04` (`armhf`)
 
-<details>
-<summary>More desktop screenshots, AI setup, and migration</summary>
+Built with a Qt 5.6 / `Ubuntu.Components` 1.3 QML UI backed by a local Rust daemon (`macrohard-todo-ut`) communicating over an authenticated loopback HTTP bridge.
 
-**My Day & Task Detail (Light Mode)**
+- **Native UITK Interface**: Automatic/selectable **Ambiance** & **SuruDark** themes, responsive multi-column layout, pull-to-refresh sync, profile dialog, and bilingual UI (`en` / `zh-CN`).
+- **Tasks, Lists & Smart Views**: Smart views (**My Day**, **Tomorrow**, **Important**, **Planned**, **All**, **Completed**) with collapsible completed sections, list & folder management, sub-steps, recurrence, system alarms, and Content Hub attachments.
+- **Rust Sync Engine**: Preserves unknown desktop extension fields cleanly, validates credentials in private storage, supports debounced auto-sync, strong ETag `If-Match` retries, and **MHT1** encrypted WebDAV sync.
 
-![Desktop My Day and Task Detail](docs/screenshots/desktop-myday-light-en.png)
-
-**14 Built-in Wallpapers & 14 Color Themes**
-
-![Desktop Themes and Vector Wallpapers](docs/screenshots/desktop-themes-en.png)
-
-> Try all 14 wallpapers live on the [**Wallpaper Preview**](https://lei-ctyh.github.io/MacroHardTodo/#wallpapers).
-
-**Planned View (Dark Mode)**
-
-![Desktop Planned Dark Mode](docs/screenshots/desktop-planned-dark-en.png)
-
-**AI Agent Setup (MCP & CLI)**
-
-![Desktop AI Agent Integration Guide](docs/screenshots/desktop-agent-bridge-en.png)
-
-**Import from Microsoft To Do**
-
-![Microsoft To Do Migration Walkthrough](docs/screenshots/desktop-migration-en.gif)
-
-</details>
-
-<details>
-<summary>Mobile screenshots and demo</summary>
-
-<p align="center">
-  <img src="docs/screenshots/mobile-demo-en.gif" alt="Mobile Walkthrough" width="198" />
-  <img src="docs/screenshots/mobile-myday-en.png" alt="Mobile My Day" width="198" />
-  <img src="docs/screenshots/mobile-detail-en.png" alt="Mobile Task Detail" width="198" />
-  <img src="docs/screenshots/mobile-planned-dark-en.png" alt="Mobile Planned Dark Mode" width="198" />
-</p>
-
-</details>
-
-<details>
-<summary>Wallpapers on desktop vs mobile</summary>
-
-| Theme | Desktop (Landscape SVG) | Mobile (Portrait WebP) |
-| :---: | :---: | :---: |
-| **Alpine** | <img src="docs/screenshots/wallpapers/alpine-en-pc.webp" alt="Alpine Desktop" width="480" /> | <img src="docs/screenshots/wallpapers/alpine-en-mobile.webp" alt="Alpine Mobile" width="140" /> |
-| **Aurora** | <img src="docs/screenshots/wallpapers/aurora-en-pc.webp" alt="Aurora Desktop" width="480" /> | <img src="docs/screenshots/wallpapers/aurora-en-mobile.webp" alt="Aurora Mobile" width="140" /> |
-| **Sakura** | <img src="docs/screenshots/wallpapers/sakura-en-pc.webp" alt="Sakura Desktop" width="480" /> | <img src="docs/screenshots/wallpapers/sakura-en-mobile.webp" alt="Sakura Mobile" width="140" /> |
-| **Canyon** | <img src="docs/screenshots/wallpapers/canyon-en-pc.webp" alt="Canyon Desktop" width="480" /> | <img src="docs/screenshots/wallpapers/canyon-en-mobile.webp" alt="Canyon Mobile" width="140" /> |
-
-</details>
+See [apps/ubuntu-touch/README.md](apps/ubuntu-touch/README.md) for Linux cross-compilation, `.click` packaging, and offscreen UI smoke tests.
 
 ## Installation
 
-Download the build for your device from the [latest release](https://github.com/lei-ctyh/MacroHardTodo/releases/latest). See [CHANGELOG.md](CHANGELOG.md) for recent changes.
+### iOS 6 (Jailbroken `ARMv7`, iOS 6.0–10.x)
 
-| Platform | Recommended | Alternative / Notes |
-| --- | --- | --- |
-| **Windows (x64)** | `*_x64-setup.exe` (NSIS installer) | `*_windows_x64_portable.zip` (portable archive) |
-| **macOS (Apple Silicon)** | `*_aarch64.dmg` | — |
-| **macOS (Intel)** | `*_x64.dmg` | — |
-| **Linux (x64)** | `*.AppImage` (with `.zsync` delta updates) | `*.deb` (Debian / Ubuntu) |
-| **Android** | `*_android-arm64-v8a.apk` (most phones) | Also provides `armeabi-v7a`, `x86`, `x86_64` APKs |
-| **iOS (16.4+)** | `*_ios_unsigned.ipa` | Sideload with a free Apple ID via Sideloadly or AltStore |
+Download `com.macrohardtodo.ios6_<version>_iphoneos-arm.deb` from [**Releases**](https://github.com/tookdes/MacroHardTodo/releases), verify against `SHA256SUMS.txt`, and install via Filza, Cydia, or SSH:
 
-Windows and macOS may warn about unsigned builds. Compare your download’s SHA-256 digest with `SHA256SUMS.txt` on the release page (in-app updates verify it automatically).
+```sh
+dpkg -i com.macrohardtodo.ios6_<version>_iphoneos-arm.deb
+su mobile -c uicache
+killall SpringBoard
+```
 
-For iPhone, see the [iOS sideload guide](docs/ios-sideload.md).
+Back up `/var/mobile/Library/Application Support/MacroHardTodo` before upgrading if needed.
 
-## Quick start
+### Ubuntu Touch (`armhf`)
 
-1. **Create a task.** Open My Day and type a task. Open its details to add steps, reminders, tags, or Markdown notes.
-2. **Import from Microsoft To Do.** Go to **Settings → Sync & Data → Import from Microsoft To Do**, sign in with Microsoft in your browser, and pick the lists to import. See the [migration guide](docs/migration.md) for details.
-3. **Sync across devices.** Enable [WebDAV sync](docs/webdav.md) in Settings and point each device to the same server and directory.
-4. **Connect an AI client.** Once WebDAV sync is enabled, copy the config from **Settings → Sync & Data → AI Agent Integration**, or add this to your MCP config:
+Build and install the `.click` package from `apps/ubuntu-touch` on Linux (requires the `ubuntu-sdk-16.04` `armhf` toolchain & `click`):
+
+```sh
+cd apps/ubuntu-touch
+./scripts/build.sh
+./scripts/install.sh
+```
+
+### Desktop, Modern Mobile & MCP
+
+Source for the Tauri v2 desktop app (`apps/desktop`), Expo mobile app (`apps/mobile`, Android / iOS 16.4+), and AI bridge (`apps/agent-bridge` / `macrohard-todo-mcp`) remains available in this workspace. See [docs/development.md](docs/development.md) to build them from source.
+
+## WebDAV Sync & Interop
+
+1. Configure **WebDAV Multi-Device Sync** in Settings (`webdavUrl`, username, password/app password) and optionally enable **MHT1** end-to-end encryption.
+2. Point your iOS 6, Ubuntu Touch, desktop, or AI agent clients to the same WebDAV folder. Entities merge cleanly per record without overwriting unknown fields from other platforms.
+3. For AI agents (Claude Code, Cursor, Codex), copy the WebDAV environment variables into your MCP client config:
 
 ```json
 {
@@ -151,39 +93,37 @@ For iPhone, see the [iOS sideload guide](docs/ios-sideload.md).
       "env": {
         "TODO_WEBDAV_URL": "https://your-webdav.example/dav/macrohard-todo",
         "TODO_WEBDAV_USER": "your-username",
-        "TODO_WEBDAV_PASS": "your-app-password"
+        "TODO_WEBDAV_PASSWORD": "your-app-password"
       }
     }
   }
 }
 ```
 
-## Guides
+## Development & Testing
 
-See [all docs](docs/README.md), or jump straight to:
+| Target | Command | Notes |
+| --- | --- | --- |
+| **iOS 6 Host & Loopback WebDAV** | `npm run ios6:test` | Runs C99 (`MHT1`, CN holidays) + macOS Foundation/WebDAV suite |
+| **iOS 6 UI Contracts** | `python3 -B apps/ios6/tests/test_ui_contracts.py` | Verifies theme, contrast, and iOS 6 runtime contracts |
+| **iOS 6 `.deb` Release Build** | `sh apps/ios6/scripts/build-ios-deb.sh` | Requires Theos + `iPhoneOS10.3.sdk` |
+| **Ubuntu Touch Tests** | `npm run ut:test` | Runs Rust `cargo test --release --locked` + Node QML bridge tests |
+| **Ubuntu Touch Offscreen Smoke** | `cd apps/ubuntu-touch && ./scripts/verify.sh` | Linux with UITK 1.3 + `qmlscene` |
+| **Cross-Client MHT1 Interop** | `python3 -B tests/native_interop.py <ut-release-bin>` | Runs production C99 codec + Rust WebDAV daemon roundtrip |
+| **Monorepo Consistency** | `npm run check:release` | Checks 12 lockstep manifests, Cargo locks, and `CHANGELOG.md` |
+| **Full Monorepo Gate** | `npm run verify -- --coverage` | Typechecks, Vitest coverage, builds, Ubuntu Touch checks, Tauri Rust checks |
 
-| Topic | Guide |
-| --- | --- |
-| Desktop shortcuts | [Keyboard shortcuts](docs/shortcuts.md) |
-| Local files & backups | [Local storage](docs/storage.md) |
-| Migration & sync | [Import from Microsoft To Do](docs/migration.md) · [WebDAV](docs/webdav.md) |
-| AI clients | [AI quick start](docs/ai-setup.md) · [MCP & CLI reference](docs/mcp-setup.md) |
+For environment prerequisites and general workspace docs, see [docs/README.md](docs/README.md) and [docs/development.md](docs/development.md).
 
-## Development
+## Community & Upstream
 
-Desktop uses Tauri v2, React, and Rust. Mobile uses Expo / React Native. The AI bridge uses Node.js. All three share `packages/core`.
-
-See [docs/development.md](docs/development.md) for setup, running locally, building, and testing. Please include a test when fixing a bug.
-
-## Community
-
-- [GitHub Issues](https://github.com/lei-ctyh/MacroHardTodo/issues) — include your app version, OS, and steps to reproduce when reporting bugs.
-- [**LINUX DO**](https://linux.do/) — Where possible begins. A sincere, friendly, and vibrant developer community.
+- **Fork Issues**: [tookdes/MacroHardTodo/issues](https://github.com/tookdes/MacroHardTodo/issues) — include client target (iOS 6 / Ubuntu Touch), OS version, and reproduction steps.
+- **Upstream Project**: [`lei-ctyh/MacroHardTodo`](https://github.com/lei-ctyh/MacroHardTodo) — original Tauri v2 desktop, Expo mobile, shared `@macrohard-todo/core`, and MCP/CLI ecosystem.
 
 ## License
 
-MacroHard Todo is an independent project unaffiliated with Microsoft.
+MacroHard Todo is an independent open-source project unaffiliated with Microsoft.
 
 - Code: [MIT License](LICENSE)
 - Icons: [Lucide](https://lucide.dev/) (ISC License)
-- Logo and 14 built-in wallpapers: original SVG artwork created for MacroHard Todo
+- Original MacroHard Todo logo and built-in vector artwork: created for MacroHard Todo

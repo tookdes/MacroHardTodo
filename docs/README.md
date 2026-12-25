@@ -1,12 +1,14 @@
 # MacroHard Todo documentation
 
-[Project home](../README.md) · [简体中文](README.zh-CN.md) · [Try the demo](https://lei-ctyh.github.io/MacroHardTodo/demo/?lang=en) · [Download the latest release](https://github.com/lei-ctyh/MacroHardTodo/releases/latest)
+[Project home](../README.md) · [简体中文](README.zh-CN.md) · [Releases](https://github.com/tookdes/MacroHardTodo/releases)
 
 ## Getting started
 
-Add a task to **My Day**, set a due date, then open **Planned** to see it on your schedule. If you only use one device, you can skip sync and AI setup.
+This fork focuses on native **iOS 6** ([apps/ios6](../apps/ios6/README.md)) and **Ubuntu Touch** ([apps/ubuntu-touch](../apps/ubuntu-touch/README.md)) clients, alongside the shared desktop, mobile, and MCP tools. Add a task to **My Day**, set a due date, then open **Planned** to see it on your schedule. If you only use one device, you can skip sync and AI setup.
 
-- **Installing on an iPhone?** The IPA needs a signature. Follow the [iOS sideloading guide](ios-sideload.md) to sign the app, trust the certificate and renew it.
+- **Installing on iOS 6 (ARMv7)?** Download the `.deb` from [Releases](https://github.com/tookdes/MacroHardTodo/releases) or see [apps/ios6/README.md](../apps/ios6/README.md).
+- **Installing on Ubuntu Touch (armhf)?** Build and install `.click` via [apps/ubuntu-touch/README.md](../apps/ubuntu-touch/README.md).
+- **Installing on modern iPhone (iOS 16.4+)?** The IPA needs a signature. Follow the [iOS sideloading guide](ios-sideload.md) to sign the app, trust the certificate and renew it.
 - **Moving from Microsoft To Do?** Prepare a Microsoft Entra application client ID, then [import and check your lists](migration.md).
 - **Adding another device?** Set up [WebDAV sync](webdav.md) on the device that already holds your tasks before connecting the others.
 
@@ -28,4 +30,4 @@ To run, test or package the app from source, follow the [development guide](deve
 
 **Why are tasks missing on my phone?** Check that both devices use the same WebDAV account and directory, then [verify sync](webdav.md). On iPhone, also check the [background sync notes](ios-sideload.md).
 
-**Why does my AI client report `CONFIG_MISSING`?** Check WebDAV settings in the app, then [review the client configuration](ai-setup.md). Remove passwords, tokens and personal tasks before [reporting an issue](https://github.com/lei-ctyh/MacroHardTodo/issues).
+**Why does my AI client report `CONFIG_MISSING`?** Check WebDAV settings in the app, then [review the client configuration](ai-setup.md). Remove passwords, tokens and personal tasks before [reporting an issue](https://github.com/tookdes/MacroHardTodo/issues).

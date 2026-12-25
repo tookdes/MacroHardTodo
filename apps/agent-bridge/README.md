@@ -1,6 +1,6 @@
 # macrohard-todo-mcp
 
-MCP server (`macrohard-todo-mcp` / `todo-mcp`) and CLI (`todo`) for [**MacroHard Todo**](https://github.com/lei-ctyh/MacroHardTodo) — an open-source, local-first alternative to Microsoft To Do.
+MCP server (`macrohard-todo-mcp` / `todo-mcp`) and CLI (`todo`) for [**MacroHard Todo**](https://github.com/tookdes/MacroHardTodo) — an open-source, local-first alternative to Microsoft To Do.
 
 Let **Claude Code**, **Cursor**, **Claude Desktop**, or cloud AI agents read and maintain your tasks over **WebDAV** (`data.json`), syncing seamlessly with the MacroHard Todo desktop and mobile apps using entity-level last-writer-wins merge and `If-Match` conflict retry.
 
@@ -97,7 +97,7 @@ The CLI and MCP server stay aligned with the desktop baseline for the `Task` mod
 
 ## Documentation & Source
 
-- Beginner onboarding guide: [docs/ai-setup.md](https://github.com/lei-ctyh/MacroHardTodo/blob/master/docs/ai-setup.md) ([简体中文](https://github.com/lei-ctyh/MacroHardTodo/blob/master/docs/ai-setup.zh-CN.md))
-- Full MCP & CLI reference (all 17 tools, confirmation policies, error codes): [docs/mcp-setup.md](https://github.com/lei-ctyh/MacroHardTodo/blob/master/docs/mcp-setup.md) ([简体中文](https://github.com/lei-ctyh/MacroHardTodo/blob/master/docs/mcp-setup.zh-CN.md))
-- Desktop & Mobile downloads: [GitHub Releases](https://github.com/lei-ctyh/MacroHardTodo/releases)
+- Beginner onboarding guide: [docs/ai-setup.md](https://github.com/tookdes/MacroHardTodo/blob/master/docs/ai-setup.md) ([简体中文](https://github.com/tookdes/MacroHardTodo/blob/master/docs/ai-setup.zh-CN.md))
+- Full MCP & CLI reference (all 17 tools, confirmation policies, error codes): [docs/mcp-setup.md](https://github.com/tookdes/MacroHardTodo/blob/master/docs/mcp-setup.md) ([简体中文](https://github.com/tookdes/MacroHardTodo/blob/master/docs/mcp-setup.zh-CN.md))
+- Downloads: [GitHub Releases](https://github.com/tookdes/MacroHardTodo/releases)
 - License: MIT

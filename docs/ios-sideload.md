@@ -27,7 +27,7 @@ flowchart LR
 
 ## Step 1: Download the IPA & Prepare Tools
 
-1. Download the latest `*_ios_unsigned.ipa` from [**GitHub Releases**](https://github.com/lei-ctyh/MacroHardTodo/releases) (you can optionally verify its checksum against `SHA256SUMS.txt`).
+1. Download the latest `*_ios_unsigned.ipa` from [**GitHub Releases**](https://github.com/tookdes/MacroHardTodo/releases) (for **iOS 6.0–10.x**, install the `.deb` via [apps/ios6/README.md](../apps/ios6/README.md) instead; you can optionally verify checksums against `SHA256SUMS.txt`).
 2. Install [**Sideloadly**](https://sideloadly.io/) on your computer (recommended for both Windows and macOS — AltStore / SideStore also work):
    - **Windows**: Install the **non-Microsoft Store** versions of **iTunes** and **iCloud** (Sideloadly's homepage provides direct Apple links), then install Sideloadly.
    - **macOS**: Download and drag Sideloadly into `Applications`.

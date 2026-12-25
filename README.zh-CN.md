@@ -1,146 +1,88 @@
 <div align="center">
   <img src="packages/assets/logo.png" alt="MacroHard Todo" width="84" height="84" />
-  <h1>MacroHard Todo</h1>
-  <p>微软 To Do 的开源替代品。支持本地使用、WebDAV 多端同步、桌面和安卓小组件、日历排期，以及 AI 助手（MCP / CLI）接入。</p>
+  <h1>MacroHard Todo（iOS 6 &amp; Ubuntu Touch 原生分支）</h1>
+  <p>专注于为 <strong>iOS 6（ARMv7）</strong> 与 <strong>Ubuntu Touch（armhf）</strong> 打造真原生待办客户端的 MacroHard Todo 维护分支，完整兼容共享数据模型、WebDAV 多端同步与 MHT1 端到端加密。</p>
   <p><a href="README.md">English</a> · <strong>简体中文</strong></p>
   <p>
-    <a href="https://lei-ctyh.github.io/MacroHardTodo/">官网</a> ·
-    <a href="https://lei-ctyh.github.io/MacroHardTodo/demo/?lang=zh">在线体验</a> ·
-    <a href="https://github.com/lei-ctyh/MacroHardTodo/releases/latest">下载安装包</a> ·
+    <a href="https://github.com/tookdes/MacroHardTodo/releases">下载 Release</a> ·
+    <a href="apps/ios6/README.md">iOS 6 客户端说明</a> ·
+    <a href="apps/ubuntu-touch/README.md">Ubuntu Touch 客户端说明</a> ·
     <a href="docs/README.zh-CN.md">使用文档</a>
   </p>
   <p>
-    <a href="https://github.com/lei-ctyh/MacroHardTodo/releases"><img src="https://img.shields.io/github/v/release/lei-ctyh/MacroHardTodo?style=flat-square&color=2564cf" alt="Release" /></a>
-    <a href="https://www.npmjs.com/package/macrohard-todo-mcp"><img src="https://img.shields.io/npm/v/macrohard-todo-mcp?style=flat-square&label=npm%20MCP&color=7c3aed" alt="npm macrohard-todo-mcp" /></a>
-    <a href="https://github.com/lei-ctyh/MacroHardTodo/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/lei-ctyh/MacroHardTodo/ci.yml?branch=master&style=flat-square&label=CI" alt="CI" /></a>
+    <a href="https://github.com/tookdes/MacroHardTodo/releases"><img src="https://img.shields.io/github/v/release/tookdes/MacroHardTodo?include_prereleases&style=flat-square&color=2564cf" alt="Release" /></a>
+    <a href="https://github.com/tookdes/MacroHardTodo/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/tookdes/MacroHardTodo/ci.yml?branch=master&style=flat-square&label=CI" alt="CI" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Tauri-v2-24C8DB?style=flat-square" alt="Tauri v2" />
-    <img src="https://img.shields.io/badge/Expo-SDK_58-000020?style=flat-square" alt="Expo SDK 58" />
-    <a href="https://linux.do/"><img src="https://img.shields.io/badge/Community-LINUX_DO-1c1c1e?style=flat-square" alt="LINUX DO" /></a>
+    <img src="https://img.shields.io/badge/iOS-6.0--10.x_(ARMv7)-007AFF?style=flat-square" alt="iOS 6.0-10.x ARMv7" />
+    <img src="https://img.shields.io/badge/Ubuntu_Touch-16.04_(armhf)-E95420?style=flat-square" alt="Ubuntu Touch 16.04 armhf" />
   </p>
 </div>
 
-**目录** · [主要功能](#主要功能) · [界面截图](#界面截图) · [下载安装](#下载安装) · [快速上手](#快速上手) · [使用文档](#使用文档) · [本地开发](#本地开发) · [反馈与交流](#反馈与交流) · [开源协议](#开源协议)
+**目录** · [分支定位](#分支定位) · [原生客户端特性](#原生客户端特性) · [下载与安装](#下载与安装) · [WebDAV 同步与跨端互通](#webdav-同步与跨端互通) · [本地构建与测试](#本地构建与测试) · [反馈与上游项目](#反馈与上游项目) · [开源协议](#开源协议)
 
-## 主要功能
+## 分支定位
 
-支持 Windows、macOS、Linux、Android 和 iOS，保留微软 To Do 的「我的一天」「计划内」和清单分组，打开即可本地使用。
+本仓库（`tookdes/MacroHardTodo`，Fork 自 [`lei-ctyh/MacroHardTodo`](https://github.com/lei-ctyh/MacroHardTodo)）重点维护面向经典移动设备与开源手机系统的原生客户端——**iOS 6（Objective-C + C99）** 与 **Ubuntu Touch（Qt 5.6 / QML + Rust）**。
 
-- **日常规划**：支持「我的一天」「明天」与未完成顺延；侧栏文件夹和清单可自由混排；支持 Markdown 备注和中文拼音搜索。
-- **日历与周历排期**：清单旁可展开周历，将待办直接拖进时间段；同时管理日程与待办，内置农历、中国法定节假日和调休工作日重复。
-- **电脑与安卓小组件**：桌面端支持清单与日/周/月历小组件（可置顶或贴桌面，松手自动贴边）；安卓提供 4 套原生小组件，主屏直接打勾或快速添加。
-- **本地存储与 WebDAV 同步**：数据存在本机并自动保留 21 天每日备份；多设备同步支持坚果云、Nextcloud、群晖 NAS 等 WebDAV 服务。
-- **从微软 To Do 导入**：在设置中登录微软账号，预览并一键导入已有清单。
-- **接 AI 管待办**：通过 `npx -y macrohard-todo-mcp` 接入 Claude、Cursor 或 Codex，支持批量增删改查；删除任务和新建列表前会先请求确认。
+两款原生客户端均直接遵循主项目 `packages/core` 的 `data.json` 数据契约、实体级 Last-Writer-Wins 合并规则、**MHT1** 加密规范（`Argon2id` + `AES-256-GCM`）与 `attachments/` 目录布局，可与上游的桌面端（`apps/desktop`）、现代移动端（`apps/mobile`）以及 AI 助手桥接（`apps/agent-bridge`）无缝同步并互相保留扩展字段。
 
-## 界面截图
+## 原生客户端特性
 
-![MacroHard Todo 桌面端演示](docs/screenshots/desktop-demo-zh.gif)
+### 1. iOS 6 客户端（`apps/ios6`）—— 通用 ARMv7（`iOS 6.0–10.x`）
 
-### 日历与周历排期
+使用 Theos 编译 Objective-C (ARC) + C99，安装至 `/Applications/MacroHardTodo.app`，适配 3.5 寸 / 4 寸 iPhone 与 iPad 分栏视图（`UISplitViewController`）。
 
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <img src="docs/screenshots/calendar-week-zh.png" alt="我的一天与周历排期" />
-      <br /><sub>将「我的一天」里的任务直接拖进右边周历排时间</sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="docs/screenshots/calendar-zh.png" alt="日历月视图" />
-      <br /><sub>月视图，带清单配色、农历和法定休/班标记</sub>
-    </td>
-  </tr>
-</table>
+- **经典拟物 UIKit + 浅色/深色主题**：保留皮革侧栏与亚麻/纸张质感界面，支持「跟随系统 / 浅色 / 深色」主题切换、高对比深色分组页眉、清单色点及个人资料头像同步。
+- **完整任务规划**：支持「我的一天」「明天」「重要」「计划内」「日历」「全部」「已完成」智能视图，支持顶层清单与可折叠分组混排、全局搜索、子步骤、重要任务置顶排序、标签、备注、完成提示音、本地通知提醒与应用角标模式。
+- **重复与中国法定节假日**：内建 C99 `CoreC/mht_cn_holidays.c`，支持每日 / 每周 / 每月 / 每年 / 中国法定工作日重复规则。
+- **附件与多端同步**：支持相机/相册照片与文档附件缓存、头像按需拉取、21 天本地备份与 WebDAV 同步，支持 **MHT1** 端到端加密（`CoreC/mht_crypto.c`）与可信网络下的自签名/HTTP 开关。
+- **双语界面**：完整支持简体中文（`zh-Hans`）与英文（`en`）。
 
-### 电脑桌面小组件
+主机自检与 `.deb` 打包细节见 [apps/ios6/README.md](apps/ios6/README.md)。
 
-<table>
-  <tr>
-    <td align="center" width="40%">
-      <img src="docs/screenshots/widget-zh.png" alt="桌面清单小组件" height="300" />
-      <br /><sub>清单小组件</sub>
-    </td>
-    <td align="center" width="60%">
-      <img src="docs/screenshots/widget-month-zh.png" alt="桌面月历小组件" height="300" />
-      <br /><sub>月历小组件，选中日期在右侧显示当天安排</sub>
-    </td>
-  </tr>
-</table>
+### 2. Ubuntu Touch 客户端（`apps/ubuntu-touch`）—— `ubuntu-sdk-16.04`（`armhf`）
 
-<details>
-<summary>更多电脑端截图、AI 接入和迁移演示</summary>
+前端采用 Qt 5.6 / `Ubuntu.Components` 1.3 QML，后台由本地 Rust 守护进程（`macrohard-todo-ut`）通过带令牌认证的环回 HTTP 桥接驱动。
 
-**我的一天与任务详情（浅色）**
+- **原生 UITK 交互体验**：支持跟随系统 / 浅色（Ambiance）/ 深色（SuruDark）主题，自适应多栏布局、下拉刷新同步、个人资料弹窗及中英双语界面。
+- **视图、分组与任务详情**：支持「我的一天」「明天」「重要」「计划内」「全部」「已完成」及列表内可折叠「已完成」分组、清单与分组管理、子步骤、重复规则、系统闹钟提醒与 Content Hub 附件。
+- **Rust 同步内核**：完整透传保留其他客户端扩展字段、私有文件隔离凭据、防抖自动同步、强 ETag `If-Match` 冲突重试及 **MHT1** 加密 WebDAV 同步。
 
-![桌面端我的一天与任务详情](docs/screenshots/desktop-myday-light.png)
+交叉编译、`.click` 打包与无屏冒烟验证见 [apps/ubuntu-touch/README.md](apps/ubuntu-touch/README.md)。
 
-**14 套内置壁纸与 14 套纯色主题**
+## 下载与安装
 
-![桌面端主题与壁纸](docs/screenshots/desktop-themes-zh.png)
+### iOS 6（已越狱 ARMv7 设备，iOS 6.0–10.x）
 
-> 可前往官网 [**壁纸预览页**](https://lei-ctyh.github.io/MacroHardTodo/#wallpapers) 切换查看全部 14 套壁纸在电脑和手机上的效果。
+前往本仓库 [**Releases**](https://github.com/tookdes/MacroHardTodo/releases) 下载对应版本的 `com.macrohardtodo.ios6_<version>_iphoneos-arm.deb`（可核对 `SHA256SUMS.txt`），通过 Filza、Cydia 或 SSH 安装：
 
-**计划内视图（深色）**
+```sh
+dpkg -i com.macrohardtodo.ios6_<version>_iphoneos-arm.deb
+su mobile -c uicache
+killall SpringBoard
+```
 
-![桌面端计划内深色模式](docs/screenshots/desktop-planned-dark.png)
+升级或测试前建议先备份设备上的 `/var/mobile/Library/Application Support/MacroHardTodo`。
 
-**软件内 AI 接入引导（MCP & CLI）**
+### Ubuntu Touch（`armhf`）
 
-![桌面端 AI 接入弹窗](docs/screenshots/desktop-agent-bridge.png)
+在 Linux 环境下进入 `apps/ubuntu-touch` 编译并安装 `.click` 包（需准备 `ubuntu-sdk-16.04` `armhf` 交叉工具链与 `click`）：
 
-**从微软 To Do 导入演示**
+```sh
+cd apps/ubuntu-touch
+./scripts/build.sh
+./scripts/install.sh
+```
 
-![从微软 To Do 迁移演示](docs/screenshots/desktop-migration-zh.gif)
+### 桌面端、现代移动端与 MCP
 
-</details>
+工作区仍保留 Tauri v2 桌面端（`apps/desktop`）、Expo 移动端（`apps/mobile`，Android / iOS 16.4+）和 AI 桥接（`apps/agent-bridge` / `macrohard-todo-mcp`）源码，如需自行编译可查阅 [docs/development.zh-CN.md](docs/development.zh-CN.md)。
 
-<details>
-<summary>手机端截图与演示</summary>
+## WebDAV 同步与跨端互通
 
-<p align="center">
-  <img src="docs/screenshots/mobile-demo-zh.gif" alt="移动端演示" width="198" />
-  <img src="docs/screenshots/mobile-myday.png" alt="移动端我的一天" width="198" />
-  <img src="docs/screenshots/mobile-detail.png" alt="移动端任务详情" width="198" />
-  <img src="docs/screenshots/mobile-planned-dark.png" alt="移动端计划内深色" width="198" />
-</p>
-
-</details>
-
-<details>
-<summary>壁纸在电脑和手机上的效果对比</summary>
-
-| 主题 | 电脑端（横屏 SVG） | 手机端（竖屏 WebP） |
-| :---: | :---: | :---: |
-| **雪山** | <img src="docs/screenshots/wallpapers/alpine-zh-pc.webp" alt="雪山壁纸桌面端" width="480" /> | <img src="docs/screenshots/wallpapers/alpine-zh-mobile.webp" alt="雪山壁纸移动端" width="140" /> |
-| **极光** | <img src="docs/screenshots/wallpapers/aurora-zh-pc.webp" alt="极光壁纸桌面端" width="480" /> | <img src="docs/screenshots/wallpapers/aurora-zh-mobile.webp" alt="极光壁纸移动端" width="140" /> |
-| **樱暮** | <img src="docs/screenshots/wallpapers/sakura-zh-pc.webp" alt="樱暮壁纸桌面端" width="480" /> | <img src="docs/screenshots/wallpapers/sakura-zh-mobile.webp" alt="樱暮壁纸移动端" width="140" /> |
-| **峡谷** | <img src="docs/screenshots/wallpapers/canyon-zh-pc.webp" alt="峡谷壁纸桌面端" width="480" /> | <img src="docs/screenshots/wallpapers/canyon-zh-mobile.webp" alt="峡谷壁纸移动端" width="140" /> |
-
-</details>
-
-## 下载安装
-
-前往 [最新正式版](https://github.com/lei-ctyh/MacroHardTodo/releases/latest) 下载对应系统的安装包，更新记录见 [CHANGELOG.md](CHANGELOG.md)。
-
-| 平台 | 推荐下载 | 备选 / 说明 |
-| --- | --- | --- |
-| **Windows (x64)** | `*_x64-setup.exe`（NSIS 安装向导） | `*_windows_x64_portable.zip`（绿色免安装） |
-| **macOS (Apple Silicon)** | `*_aarch64.dmg` | — |
-| **macOS (Intel)** | `*_x64.dmg` | — |
-| **Linux (x64)** | `*.AppImage`（支持 `.zsync` 增量更新） | `*.deb`（Debian / Ubuntu） |
-| **Android** | `*_android-arm64-v8a.apk`（绝大多数安卓机） | 另提供 `armeabi-v7a` / `x86` / `x86_64` 分架构包 |
-| **iOS（16.4+）** | `*_ios_unsigned.ipa`（未签名包） | 用 Sideloadly 或 AltStore 免费 Apple ID 侧载（7 天续签） |
-
-Windows 和 macOS 首次打开未签名安装包时可能会提示拦截，可将文件 SHA-256 与发布页的 `SHA256SUMS.txt` 对照（软件内更新会自动校验）。
-
-iPhone 安装步骤见 [iOS 侧载安装与续签指南](docs/ios-sideload.zh-CN.md)。
-
-## 快速上手
-
-1. **创建任务**：打开软件进入「我的一天」输入待办，点开详情可添加步骤、提醒、标签和 Markdown 备注。
-2. **从微软 To Do 导入**：打开 **设置 → 同步与数据 → 从微软 To Do 迁移**，点击 **登录微软账号** 完成授权，预览并勾选要导入的清单即可。详见[迁移指南](docs/migration.zh-CN.md)。
-3. **多设备同步**：在设置中配置 [WebDAV](docs/webdav.zh-CN.md) 地址与账号密码，各设备指向同一目录即可同步。
-4. **接入 AI 助手**：开启 WebDAV 后，可在 **设置 → 同步与数据 → AI Agent 接入** 直接复制配置，或将下方配置加入你的 MCP 客户端：
+1. 在任一客户端的 **设置 → WebDAV 多端同步** 填写服务器地址、用户名与密码/应用专用密码，按需开启 **MHT1** 端到端加密。
+2. 将 iOS 6、Ubuntu Touch、桌面端或 AI Agent 指向同一 WebDAV 目录即可跨端同步，不会破坏其它平台独有字段（如桌面排期时间块等）。
+3. 如需接入 AI 助手（Claude Code、Cursor、Codex），配置示例：
 
 ```json
 {
@@ -151,34 +93,32 @@ iPhone 安装步骤见 [iOS 侧载安装与续签指南](docs/ios-sideload.zh-CN
       "env": {
         "TODO_WEBDAV_URL": "https://your-webdav.example/dav/macrohard-todo",
         "TODO_WEBDAV_USER": "your-username",
-        "TODO_WEBDAV_PASS": "your-app-password"
+        "TODO_WEBDAV_PASSWORD": "your-app-password"
       }
     }
   }
 }
 ```
 
-## 使用文档
+## 本地构建与测试
 
-浏览[文档目录](docs/README.zh-CN.md)，或直接查看：
+| 验证项目 | 命令 | 说明 |
+| --- | --- | --- |
+| **iOS 6 主机与环回测试** | `npm run ios6:test` | 运行 C99（`MHT1`、法定节假日）及 macOS Foundation/WebDAV 测试 |
+| **iOS 6 UI 合约测试** | `python3 -B apps/ios6/tests/test_ui_contracts.py` | 验证主题、对比度与 iOS 6 运行时合约 |
+| **iOS 6 `.deb` Release 打包** | `sh apps/ios6/scripts/build-ios-deb.sh` | 需配置 Theos 与 `iPhoneOS10.3.sdk` |
+| **Ubuntu Touch 单元测试** | `npm run ut:test` | 运行 Rust `cargo test --release --locked` 与 Node QML 桥接测试 |
+| **Ubuntu Touch 无屏冒烟** | `cd apps/ubuntu-touch && ./scripts/verify.sh` | 需在含 UITK 1.3 与 `qmlscene` 的 Linux 环境运行 |
+| **跨端 MHT1 互通测试** | `python3 -B tests/native_interop.py <ut-release-bin>` | 使用生产 C99 编解码器与 Rust 守护进程进行双向 WebDAV 互通校验 |
+| **Monorepo 版本一致性** | `npm run check:release` | 校验 12 处锁步版本清单、Cargo.lock 与 `CHANGELOG.md` |
+| **全仓验证门禁** | `npm run verify -- --coverage` | 运行 TS 检查、Vitest 覆盖率、构建、Ubuntu Touch 与桌面 Rust 测试 |
 
-| 主题 | 文档 |
-| --- | --- |
-| 桌面端快捷键 | [快捷键速查](docs/shortcuts.zh-CN.md) |
-| 本地数据与备份 | [数据存储位置](docs/storage.zh-CN.md) |
-| 导入与多端同步 | [从微软 To Do 迁移](docs/migration.zh-CN.md) · [WebDAV 同步](docs/webdav.zh-CN.md) |
-| 接入 AI 客户端 | [快速接入](docs/ai-setup.zh-CN.md) · [MCP 与 CLI 说明](docs/mcp-setup.zh-CN.md) |
+更多说明请参阅 [docs/README.zh-CN.md](docs/README.zh-CN.md) 与 [docs/development.zh-CN.md](docs/development.zh-CN.md)。
 
-## 本地开发
+## 反馈与上游项目
 
-桌面端使用 Tauri v2 + React + Rust，移动端使用 Expo / React Native，AI 桥接使用 Node.js，三端共享 `packages/core`。
-
-环境要求、启动、构建和测试步骤见[开发指南](docs/development.zh-CN.md)。提交修复请附上回归测试。
-
-## 反馈与交流
-
-- [GitHub Issues](https://github.com/lei-ctyh/MacroHardTodo/issues) — 反馈 Bug 时请附上版本号、系统和复现步骤。
-- [**LINUX DO**](https://linux.do/) — 真诚、友善、团结、专业，共建你我引以为荣之社区。
+- **问题反馈**：[tookdes/MacroHardTodo/issues](https://github.com/tookdes/MacroHardTodo/issues) — 反馈问题请附带客户端类型（iOS 6 / Ubuntu Touch）、系统版本与复现步骤。
+- **上游项目**：[`lei-ctyh/MacroHardTodo`](https://github.com/lei-ctyh/MacroHardTodo) — 提供 Tauri v2 桌面端、Expo 移动端、共享内核 `@macrohard-todo/core` 及 MCP/CLI 工具链。
 
 ## 开源协议
 
@@ -186,4 +126,4 @@ MacroHard Todo 是独立开源项目，与 Microsoft 无关联。
 
 - 代码：[MIT License](LICENSE)
 - 图标：[Lucide](https://lucide.dev/)（ISC License）
-- Logo 与 14 套内置壁纸均为本项目原创矢量图
+- 原创 Logo 与内置矢量图素材版权归 MacroHard Todo 项目所有

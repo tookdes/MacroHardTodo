@@ -24,6 +24,11 @@ npm run tauri dev
 
 | 目标 | 命令 |
 | --- | --- |
+| iOS 6 主机与环回测试 | `npm run ios6:test` |
+| iOS 6 UI 合约测试 | `python3 -B apps/ios6/tests/test_ui_contracts.py` |
+| iOS 6 Release `.deb` 打包 | `sh apps/ios6/scripts/build-ios-deb.sh` |
+| Ubuntu Touch Rust 与桥接测试 | `npm run ut:test` |
+| 跨端 MHT1 互通测试 | `python3 -B tests/native_interop.py <ut-release-bin>` |
 | Vitest | `npm test` |
 | 前端构建 | `npm run build` |
 | 桌面安装包 | `npm run tauri build` |
@@ -34,6 +39,8 @@ npm run tauri dev
 
 ## 目录速查
 
+- [apps/ios6](../apps/ios6) — iOS 6（ARMv7 Objective-C + C99）原生客户端
+- [apps/ubuntu-touch](../apps/ubuntu-touch) — Ubuntu Touch（Qt 5.6 / QML + Rust）原生客户端
 - [packages/core](../packages/core) — 共享数据模型、状态与同步逻辑
 - [apps/desktop](../apps/desktop) — React / Tauri
 - [apps/mobile](../apps/mobile) — Expo / React Native

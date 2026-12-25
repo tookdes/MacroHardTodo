@@ -27,7 +27,7 @@ flowchart LR
 
 ## 第 1 步：下载 IPA 与准备工具
 
-1. 前往 [**GitHub Releases**](https://github.com/lei-ctyh/MacroHardTodo/releases) 下载最新版本的 `*_ios_unsigned.ipa`（可用同目录的 `SHA256SUMS.txt` 校验文件完整性）。
+1. 前往 [**GitHub Releases**](https://github.com/tookdes/MacroHardTodo/releases) 下载最新版本的 `*_ios_unsigned.ipa`（**iOS 6.0–10.x** 越狱设备请改用 `.deb` 包，详见 [apps/ios6/README.md](../apps/ios6/README.md)；可用 `SHA256SUMS.txt` 校验文件完整性）。
 2. 在电脑上安装 [**Sideloadly**](https://sideloadly.io/)（推荐，Windows / macOS 通用；也支持 AltStore / SideStore）：
    - **Windows**：先安装**非微软商店版**的 **iTunes** 和 **iCloud**（Sideloadly 官网首页直接提供了苹果官方下载链接），再安装 Sideloadly。
    - **macOS**：下载后直接把 Sideloadly 拖入「应用程序」文件夹即可。
