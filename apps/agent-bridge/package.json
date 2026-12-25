@@ -1,17 +1,17 @@
 {
   "name": "macrohard-todo-mcp",
-  "version": "0.4.3-beta.2",
+  "version": "0.4.4-beta.1",
   "description": "MCP server and CLI for MacroHard Todo over WebDAV — let Claude Code, Cursor, and AI agents manage your local-first tasks.",
   "type": "module",
   "license": "MIT",
-  "homepage": "https://github.com/lei-ctyh/MacroHardTodo#readme",
+  "homepage": "https://github.com/tookdes/MacroHardTodo#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/lei-ctyh/MacroHardTodo.git",
+    "url": "git+https://github.com/tookdes/MacroHardTodo.git",
     "directory": "apps/agent-bridge"
   },
   "bugs": {
-    "url": "https://github.com/lei-ctyh/MacroHardTodo/issues"
+    "url": "https://github.com/tookdes/MacroHardTodo/issues"
   },
   "keywords": [
     "mcp",

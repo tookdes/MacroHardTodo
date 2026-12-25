@@ -5,6 +5,20 @@ All notable changes to **MacroHard Todo** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.4-beta.1] - 2026-12-25
+
+### Added
+- **iOS 6 原生客户端（`apps/ios6`，ARMv7 `iOS 6.0–10.x`）**：基于 Objective-C (ARC) + C99 与 Theos 构建，适配 3.5 寸 / 4 寸 iPhone 与 iPad 分栏视图，支持「我的一天」「明天」「重要」「计划内」「日历」「全部」「已完成」、混排清单与折叠分组、全局搜索、子步骤、重复与中国法定节假日、本地通知、附件照片与 WebDAV + **MHT1** 加密多端同步。
+- **Ubuntu Touch 原生客户端（`apps/ubuntu-touch`，`armhf` `ubuntu-sdk-16.04`）**：采用 Qt 5.6 / `Ubuntu.Components` 1.3 与本地 Rust 守护进程，支持智能视图与可折叠「已完成」分组、列表与分组管理、闹钟提醒、Content Hub 附件、防抖同步及 **MHT1** 加密同步。
+- **跨端协同验证管线**：补齐共享测试夹具（`tests/fixtures/legacy-native-roundtrip.json`）、C99 与 Rust 互通验证（`tests/native_interop.py`）与 `npm run ut:test` / `npm run ios6:test`。
+
+### Changed
+- 更新根目录 [README.md](README.md)、[README.zh-CN.md](README.zh-CN.md)、文档中心及 `.github/workflows/release.yml` 模板，明确本分支以 iOS 6 与 Ubuntu Touch 原生客户端为核心交付目标，并将链接切换至 `tookdes/MacroHardTodo`（`.github/workflows/release.yml` 调整为手动触发）。
+- 对齐 iOS 6 与 Ubuntu Touch 的重要任务置顶排序及智能列表默认显隐规则。
+
+### Fixed
+- 修复 iOS 6 在深色亚麻背景下的分组标题/页脚对比度、全局浅色/深色主题适配及可空字典下标写入问题。
+
 ## [0.4.3-beta.2] - 2026-12-23
 
 ### Changed

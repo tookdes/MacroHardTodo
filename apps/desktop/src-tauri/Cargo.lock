@@ -2663,7 +2663,7 @@ dependencies = [
 
 [[package]]
 name = "macrohard-todo"
-version = "0.4.3-beta.2"
+version = "0.4.4-beta.1"
 dependencies = [
  "aes-gcm",
  "argon2",

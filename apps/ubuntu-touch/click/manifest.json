@@ -2,7 +2,7 @@
   "name": "com.macrohardtodo.ut",
   "title": "MacroHard Todo",
   "description": "Manage tasks and lists on Ubuntu Touch.",
-  "version": "0.4.3-beta.2",
+  "version": "0.4.4-beta.1",
   "framework": "ubuntu-sdk-16.04",
   "architecture": "armhf",
   "maintainer": "MacroHard Todo contributors",
