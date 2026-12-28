@@ -1,7 +1,7 @@
 import type { ExpoConfig } from "expo/config";
 
 const config: ExpoConfig = {
-  name: "MacroHard Todo",
+  name: "To Do",
   slug: "macrohard-todo",
   version: "0.4.4-beta.1",
   orientation: "portrait",
@@ -53,8 +53,8 @@ const config: ExpoConfig = {
     [
       "expo-image-picker",
       {
-        photosPermission: "允许 MacroHard Todo 访问相册以更换头像、自定义背景或添加任务附件",
-        cameraPermission: "允许 MacroHard Todo 使用相机拍摄任务附件照片",
+        photosPermission: "允许 To Do 访问相册以更换头像、自定义背景或添加任务附件",
+        cameraPermission: "允许 To Do 使用相机拍摄任务附件照片",
       },
     ],
     "expo-document-picker",

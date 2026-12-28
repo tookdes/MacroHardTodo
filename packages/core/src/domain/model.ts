@@ -896,7 +896,7 @@ export interface Settings {
   sidebarCollapsed?: boolean;
   /** 本地头像；仅本地保存 */
   avatar?: ThemeImage;
-  /** 本地自定义显示名称；未填时回退为 MacroHard Todo */
+  /** 本地自定义显示名称；未填时回退为 To Do */
   profileName?: string;
   /** 本地自定义副标题/签名；未填时回退为 WebDAV 用户名 */
   profileSubtitle?: string;
@@ -1302,12 +1302,12 @@ export function profileDisplay(
   if ("settings" in source && "shared" in source) {
     const p = resolveProfile(source);
     return {
-      name: p.name?.trim() || "MacroHard Todo",
+      name: p.name?.trim() || "To Do",
       subtitle:
         p.subtitle?.trim() || source.settings.webdavUser?.trim() || undefined,
     };
   }
-  const name = source.profileName?.trim() || "MacroHard Todo";
+  const name = source.profileName?.trim() || "To Do";
   const subtitle =
     source.profileSubtitle?.trim() ||
     source.webdavUser?.trim() ||

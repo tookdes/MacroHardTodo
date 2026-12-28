@@ -265,8 +265,8 @@ export default function SettingsScreen() {
   const handleShareAppInfo = async () => {
     try {
       await Share.share({
-        title: "MacroHard Todo",
-        message: `MacroHard Todo v${APP_VERSION}\nDevice: ${db.deviceId}`,
+        title: "To Do",
+        message: `To Do v${APP_VERSION}\nDevice: ${db.deviceId}`,
       });
     } catch {
       // User dismissed share sheet
@@ -817,7 +817,7 @@ export default function SettingsScreen() {
             <Image source={APP_LOGO} style={styles.aboutLogo} resizeMode="cover" />
             <View style={{ flex: 1 }}>
               <Text style={[styles.aboutName, { color: palette.text }]}>
-                MacroHard Todo
+                To Do
               </Text>
               <Pressable onPress={handleVersionTap} hitSlop={6}>
                 <Text style={[styles.aboutSub, { color: palette.textSecondary }]}>

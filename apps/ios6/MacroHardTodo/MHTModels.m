@@ -162,7 +162,7 @@ NSDictionary *MHTProfile(NSDictionary *db) {
     NSString *name = Trim(shared ? profile[@"name"] : settings[@"profileName"]);
     NSString *subtitle = Trim(shared ? profile[@"subtitle"] : settings[@"profileSubtitle"]);
     NSDictionary *avatar = shared ? profile[@"avatar"] : settings[@"avatar"];
-    NSMutableDictionary *out = [@{@"name":name.length ? name : @"MacroHard Todo",
+    NSMutableDictionary *out = [@{@"name":name.length ? name : @"To Do",
         @"subtitle":subtitle.length ? subtitle : Trim(settings[@"webdavUser"])} mutableCopy];
     if ([avatar isKindOfClass:[NSDictionary class]] && Trim(avatar[@"relPath"]).length)
         out[@"avatar"] = MHTMutableCopy(avatar);

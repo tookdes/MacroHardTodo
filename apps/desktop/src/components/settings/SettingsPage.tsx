@@ -569,7 +569,7 @@ export function SettingsPage() {
   const copyAppInfo = async () => {
     try {
       await navigator.clipboard.writeText(
-        `MacroHard Todo v${APP_VERSION}\nDevice: ${db.deviceId}`,
+        `To Do v${APP_VERSION}\nDevice: ${db.deviceId}`,
       );
       setCopiedAbout(true);
       setTimeout(() => setCopiedAbout(false), 1800);
@@ -1530,7 +1530,7 @@ export function SettingsPage() {
                     <img src={assetUrl("logo.png")} alt="" />
                   </div>
                   <div className="settings-about-heading">
-                    <div className="settings-about-name">MacroHard Todo</div>
+                    <div className="settings-about-name">To Do</div>
                     <div
                       className="settings-about-sub"
                       onClick={handleVersionTap}
@@ -1791,7 +1791,7 @@ export function SettingsPage() {
                 type="text"
                 autoFocus
                 value={nameDraft}
-                placeholder="MacroHard Todo"
+                placeholder="To Do"
                 onChange={(e) => setNameDraft(e.target.value)}
               />
             </div>

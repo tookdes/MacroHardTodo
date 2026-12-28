@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=MacroHard Todo
+Name=To Do
 Exec=bin/macrohard-todo-ut
 Icon=assets/logo.png
 Terminal=false

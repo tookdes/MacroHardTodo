@@ -153,7 +153,7 @@ impl Api {
         }
         let mut db = s.db.clone();
         for (view, title) in [
-            ("myday", "Explore MacroHard Todo !important #demo"),
+            ("myday", "Explore To Do !important #demo"),
             ("tomorrow", "Plan tomorrow"),
             ("planned", "Review notes today"),
         ] {

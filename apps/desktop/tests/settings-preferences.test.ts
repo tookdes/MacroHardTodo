@@ -308,11 +308,11 @@ describe("showDueTodayInMyDay", () => {
 describe("profileDisplay", () => {
   it("昵称与副标题按 自定义 -> WebDAV 账号 -> 默认/空 逐级回退", () => {
     expect(profileDisplay({})).toEqual({
-      name: "MacroHard Todo",
+      name: "To Do",
       subtitle: undefined,
     });
     expect(profileDisplay({ webdavUser: "alice@example.com" })).toEqual({
-      name: "MacroHard Todo",
+      name: "To Do",
       subtitle: "alice@example.com",
     });
     expect(
@@ -332,7 +332,7 @@ describe("profileDisplay", () => {
         webdavUser: "alice@example.com",
       }),
     ).toEqual({
-      name: "MacroHard Todo",
+      name: "To Do",
       subtitle: "alice@example.com",
     });
   });

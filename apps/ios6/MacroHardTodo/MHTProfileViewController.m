@@ -78,7 +78,7 @@ static void SaveProfileField(NSString *key, id change) {
     [pictures addObject:_clear];
     UITextField *name = [UITextField new], *subtitle = [UITextField new];
     _fields = @[name, subtitle];
-    [MHTTheme styleTextField:name placeholder:@"MacroHard Todo" blue:YES];
+    [MHTTheme styleTextField:name placeholder:@"To Do" blue:YES];
     name.clearButtonMode = subtitle.clearButtonMode = UITextFieldViewModeWhileEditing;
     _rows = @[pictures, @[SettingField(MHTText(@"昵称", @"Name"), name, self.view, self),
                           SettingField(MHTText(@"副标题", @"Subtitle"), subtitle, self.view, self)]];

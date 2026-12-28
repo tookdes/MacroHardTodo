@@ -172,7 +172,7 @@ function reminderTime(task, rule) {
     return local.getTime() + (relative ? rule.minutes * 60000 : 0)
 }
 
-var alarmPrefix = 'MacroHard Todo · '
+var alarmPrefix = 'To Do · '
 function reminders(tasks, now) {
     var wanted = {}
     tasks.forEach(function (task) {

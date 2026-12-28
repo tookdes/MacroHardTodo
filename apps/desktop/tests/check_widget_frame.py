@@ -71,7 +71,7 @@ def move_and_restore(hwnd, rect):
 def collect(hwnd, _):
     title = ctypes.create_unicode_buffer(128)
     user32.GetWindowTextW(hwnd, title, len(title))
-    if title.value == "MacroHard Todo Widget" and user32.IsWindowVisible(hwnd):
+    if title.value == "To Do Widget" and user32.IsWindowVisible(hwnd):
         widgets.append(hwnd)
     return True
 

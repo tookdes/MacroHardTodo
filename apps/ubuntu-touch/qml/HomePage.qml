@@ -70,7 +70,7 @@ Page {
                 anchors { left: portrait.right; right: parent.right; margins: units.gu(2); verticalCenter: parent.verticalCenter }
                 Label {
                     width: parent.width; textFormat: Text.PlainText; elide: Text.ElideRight
-                    text: page.profile.name || 'MacroHard Todo'; fontSize: 'large'; font.bold: true
+                    text: page.profile.name || 'To Do'; fontSize: 'large'; font.bold: true
                 }
                 Label {
                     width: parent.width; textFormat: Text.PlainText; elide: Text.ElideRight; fontSize: 'small'

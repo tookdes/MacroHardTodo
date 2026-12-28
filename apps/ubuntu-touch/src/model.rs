@@ -210,7 +210,7 @@ pub fn profile_display(db: &Value) -> Value {
         value.as_str().map(str::trim).filter(|s| !s.is_empty())
     }
     let profile = resolve_profile(db);
-    let mut out = json!({"name":trimmed(&profile["name"]).unwrap_or("MacroHard Todo")});
+    let mut out = json!({"name":trimmed(&profile["name"]).unwrap_or("To Do")});
     if let Some(subtitle) =
         trimmed(&profile["subtitle"]).or_else(|| trimmed(&db["settings"]["webdavUser"]))
     {
@@ -331,7 +331,7 @@ mod tests {
         assert!(resolve_profile(&db).get("avatar").is_none());
         assert_eq!(
             profile_display(&db),
-            json!({"name":"MacroHard Todo","subtitle":"user"})
+            json!({"name":"To Do","subtitle":"user"})
         );
         db["shared"]["profile"]["value"] =
             json!({"name":" Alice ","subtitle":" A ","avatar":{"relPath":"new"}});

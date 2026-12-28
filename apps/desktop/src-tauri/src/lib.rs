@@ -139,7 +139,7 @@ fn tray_labels(
         )
     } else {
         (
-            "Open MacroHard Todo",
+            "Open To Do",
             "Quick Add",
             "Desktop Widget",
             "Widget click-through",
@@ -591,7 +591,7 @@ async fn open_widget_window(
         &label,
         WebviewUrl::App(widget_window_url(&instance_id).into()),
     )
-    .title("MacroHard Todo Widget")
+    .title("To Do Widget")
     .visible(false)
     .inner_size(w, h)
     .min_inner_size(240.0, 120.0)
@@ -1136,9 +1136,9 @@ fn set_app_badge(app: tauri::AppHandle, count: u32) {
     }
     if let Some(tray) = app.tray_by_id("main-tray") {
         let tip = if count > 0 {
-            format!("MacroHard Todo ({count})")
+            format!("To Do ({count})")
         } else {
-            "MacroHard Todo".to_string()
+            "To Do".to_string()
         };
         let _ = tray.set_tooltip(Some(tip));
     }
@@ -1218,7 +1218,7 @@ fn setup_tray(app: &tauri::App, init_zh: bool) -> Result<(), Box<dyn std::error:
     })?;
     let tray = TrayIconBuilder::with_id("main-tray")
         .icon(icon)
-        .tooltip("MacroHard Todo")
+        .tooltip("To Do")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id.as_ref() {
@@ -1443,7 +1443,7 @@ pub fn run() {
         .run(tauri::generate_context!())
     {
         logging::error(None, "rust.runtime", &format!("Fatal runtime error: {err}"));
-        panic!("error while running MacroHard Todo: {err}");
+        panic!("error while running To Do: {err}");
     }
 }
 

@@ -28,7 +28,7 @@ static void TestRoundTrip(NSDictionary *fixture) {
     db[@"settings"][@"webdavUser"] = @" user ";
     db[@"settings"][@"profileName"] = @"Legacy";
     db[@"shared"][@"profile"][@"value"] = @{@"name":[NSNull null], @"subtitle":@" ", @"avatar":[NSNull null]};
-    CHECK([MHTProfile(db) isEqual:@{@"name":@"MacroHard Todo", @"subtitle":@"user"}]);
+    CHECK([MHTProfile(db) isEqual:@{@"name":@"To Do", @"subtitle":@"user"}]);
     [db[@"shared"] removeObjectForKey:@"profile"];
     CHECK([MHTProfile(db)[@"name"] isEqual:@"Legacy"]);
 }
